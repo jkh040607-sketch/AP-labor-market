@@ -1,0 +1,25 @@
+{\providecommand{\toprule}{\hline\hline}
+\providecommand{\midrule}{\hline}
+\providecommand{\bottomrule}{\hline\hline}
+\begin{tabular}{lcccccccc}
+\toprule
+Specification & $E[R_m - R_f]$ & $\sigma(R_m)$ & Sharpe & $E[R_f]$ & $\sigma(R_f)$ & $E[pd]$ & $\sigma(pd)$ & $R^2_{1\text{yr}}$ \\
+ & (\%) & (\%) & Ratio & (\%) & (\%) & (log) & (log) & (\%) \\
+\midrule
+\multicolumn{9}{l}{\textit{Panel A: Empirical Data \& Structural Benchmarks}} \\[2pt]
+1. U.S. Data Benchmark (1967--2012) & 7.09 & 20.28 & 0.35 & 0.57 & 2.86 & 3.36 & 0.45 & 3.12 \\
+2. Baseline Incomplete Markets ($\mu_b=-0.18,\;\lambda_1=-0.0026$) & 6.62 & 23.55 & 0.28 & 0.77 & 3.31 & 3.29 & 0.21 & 1.88 \\
+3. Representative Agent ($\lambda_0=0,\;\lambda_1=0,\;\delta=0.996$) & 3.35 & 26.12 & 0.13 & 2.12 & 0.27 & 4.36 & 0.24 & 1.16 \\
+\midrule
+\multicolumn{9}{l}{\textit{Panel B: Social Insurance \& Fiscal Tail-Risk Buffering (CARES-Style UI Counterfactuals)}} \\[2pt]
+4. Strong UI Tail Insurance ($50\%$ Loss Replacement: $\mu_b=-0.09,\;\sigma_b=0.0575$) & 3.55 & 25.47 & 0.14 & 10.72 & 0.48 & 2.31 & 0.21 & 1.18 \\
+5. Moderate UI Buffering ($33\%$ Mean Replacement: $\mu_b=-0.12,\;\sigma_b=0.115$) & 4.92 & 24.75 & 0.20 & 6.92 & 1.58 & 2.56 & 0.21 & 1.35 \\
+6. Weak Safety Net / Severe Scarring ($\mu_b=-0.20,\;\sigma_b=0.115$) & 7.36 & 22.98 & 0.32 & $-$2.54 & 4.19 & 4.33 & 0.21 & 2.35 \\
+\midrule
+\multicolumn{9}{l}{\textit{Panel C: Displacement Cyclicality vs.\ Level (Acyclical Turnover vs.\ Countercyclical AI/Tech Layoffs)}} \\[2pt]
+7. Acyclical Labor Disaster Risk ($\lambda_0=0.0065,\;\lambda_1=0,\;\delta=0.973$) & 2.91 & 25.88 & 0.11 & 1.62 & 0.26 & 5.51 & 0.24 & 1.13 \\
+8. High Acyclical Turnover ($+30\%\;\lambda_0=0.00845,\;\lambda_1=-0.0026$) & 6.72 & 24.01 & 0.28 & $-$2.16 & 3.21 & 4.77 & 0.22 & 1.96 \\
+9. Amplified Countercyclical Displacement ($1.5\times|\lambda_1|:\;\lambda_1=-0.0039$) & 7.80 & 22.08 & 0.35 & 0.48 & 4.89 & 3.02 & 0.19 & 2.55 \\
+10. Amplified Tail Dispersion ($+13\%\;\sigma_b=0.130,\;\mu_b=-0.18$) & 7.23 & 22.67 & 0.32 & $-$3.30 & 4.39 & 5.29 & 0.20 & 2.37 \\
+\bottomrule
+\end{tabular}}

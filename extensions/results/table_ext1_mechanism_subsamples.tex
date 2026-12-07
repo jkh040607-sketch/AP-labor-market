@@ -1,0 +1,53 @@
+\begin{table}[!htbp]
+\centering
+\caption{Post-Sample Stability, COVID-19 Tail Leverage, and the ``Falling Off the Ladder'' Mechanism (1967--2026)}
+\label{tab:ext1_mechanism_subsamples}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l ccc ccc ccc r}
+\toprule
+ & \multicolumn{3}{c}{1-Quarter ($h=3$)} & \multicolumn{3}{c}{1-Year ($h=12$)} & \multicolumn{3}{c}{2-Year ($h=24$)} & \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Predictor / Specification & $\hat{\beta}$ & $t_{\text{NW}}$ & $R^2$ (\%) & $\hat{\beta}$ & $t_{\text{NW}}$ & $R^2$ (\%) & $\hat{\beta}$ & $t_{\text{NW}}$ & $R^2$ (\%) & $N_{12\text{m}}$ \\
+\midrule
+\multicolumn{11}{l}{\textbf{Panel A: Post-Sample Extension (1967--2026) and COVID-19 Extreme Tail-Leverage Diagnostics}} \\[2pt]
+Initial Claims Ratio (Original Sample, 1967--2012) & $5.07^{**}$ & (2.42) & 2.42 & $4.31^{**}$ & (2.44) & 6.36 & $2.63$ & (1.60) & 5.07 & 551 \\
+Initial Claims Ratio (Pre-COVID Extended, 1967--2019) & $3.12$ & (1.64) & 1.07 & $2.36$ & (1.53) & 2.19 & $0.73$ & (0.52) & 0.55 & 635 \\
+Initial Claims Ratio (Ex-COVID, Excl.\ Mar--Dec 2020) & $2.62$ & (1.46) & 0.81 & $1.50$ & (1.03) & 0.99 & $0.01$ & (0.01) & 0.15 & 694 \\
+Initial Claims Ratio (Full Extended Sample, 1967--2026) & $4.69^{***}$ & (3.93) & 2.25 & $3.17^{***}$ & (3.28) & 3.79 & $0.71$ & (0.88) & 0.54 & 704 \\
+\addlinespace[3pt]
+Log Initial Claims Ratio (Original Sample, 1967--2012) & $4.42^{**}$ & (2.16) & 1.89 & $4.33^{**}$ & (2.29) & 6.44 & $3.11^{*}$ & (1.80) & 7.02 & 551 \\
+Log Initial Claims Ratio (Full Sample, 1967--2026) & $3.07^{*}$ & (1.77) & 1.04 & $1.89$ & (1.28) & 1.45 & $-0.07$ & (-0.06) & 0.15 & 704 \\
+Winsorized Claims Ratio (Capped at Pre-2020 Max, 1967--2026) & $3.98^{**}$ & (2.27) & 1.65 & $2.56^{*}$ & (1.74) & 2.52 & $0.26$ & (0.22) & 0.20 & 704 \\
+Cyclical Log Claims Ratio (36m MA Detrended, 1967--2026) & $4.90^{***}$ & (3.14) & 2.41 & $3.41^{***}$ & (2.80) & 4.31 & $0.45$ & (0.50) & 0.30 & 693 \\
+Cyclical Claims Ratio (36m MA Detrended, Ex-COVID) & $3.25^{*}$ & (1.69) & 1.16 & $2.30$ & (1.57) & 2.11 & $0.04$ & (0.04) & 0.15 & 683 \\
+\midrule
+\multicolumn{11}{l}{\textbf{Panel B: Structural Mechanism --- Permanent ``Falling Off the Ladder'' vs.\ Transitory Separations \& Quits}} \\[2pt]
+\multicolumn{11}{l}{\emph{B.1 Univariate Disaggregated CPS (1994--2026) \& JOLTS (2001--2026) Predictors}} \\
+Permanent Job Losers Ratio (CPS, 1994--2026) & $4.01^{*}$ & (1.77) & 1.91 & $3.52^{**}$ & (2.34) & 4.73 & $3.25^{*}$ & (1.82) & 7.45 & 381 \\
+Temporary-Job Loss Ratio (CPS, 1994--2026) & $3.67$ & (1.64) & 1.64 & $3.45^{**}$ & (2.11) & 4.56 & $3.63^{**}$ & (2.01) & 9.27 & 381 \\
+Permanent Job-Loss Share (CPS, 1994--2026) & $3.56$ & (1.55) & 1.56 & $3.04^{*}$ & (1.73) & 3.59 & $2.57$ & (1.20) & 4.76 & 381 \\
+JOLTS Layoffs \& Discharges Rate (2001--2026) & $4.20^{***}$ & (2.80) & 2.10 & $2.97^{***}$ & (3.32) & 3.53 & $1.18^{*}$ & (1.89) & 1.48 & 298 \\
+JOLTS Voluntary Quits Rate (``Climbing Ladder'', 2001--2026) & $-4.45^{*}$ & (-1.83) & 2.31 & $-4.79^{***}$ & (-3.31) & 8.61 & $-3.27^{**}$ & (-2.22) & 8.97 & 298 \\
+\addlinespace[4pt]
+\multicolumn{11}{l}{\emph{B.2 Bivariate Horse-Race Decompositions}} \\
+\multicolumn{11}{l}{Horse Race 1 (2001--2026): Permanent vs.\ Temporary-Job Loss} \\
+\quad Permanent Job Losers Ratio & $8.97$ & (1.38) & 3.02 & $6.58$ & (1.17) & 6.04 & $2.17$ & (0.56) & 7.29 & 297 \\
+\quad Temporary-Job Loss Ratio & $-4.33$ & (-0.67) &  & $-2.95$ & (-0.49) &  & $0.77$ & (0.21) &  &  \\
+\multicolumn{11}{l}{Horse Race 2 (1994--2019 Pre-COVID): Permanent Loss vs.\ Log Claims} \\
+\quad Permanent Job Losers Ratio & $6.14^{*}$ & (1.85) & 2.66 & $5.42^{*}$ & (1.84) & 7.77 & $5.43^{*}$ & (1.70) & 13.06 & 312 \\
+\quad Log Initial Claims Ratio & $-2.97$ & (-0.85) &  & $-1.56$ & (-0.57) &  & $-1.76$ & (-0.62) &  &  \\
+\multicolumn{11}{l}{Horse Race 3 (1994--2026 Full): Permanent Loss vs.\ Cyclical Log Claims} \\
+\quad Permanent Job Losers Ratio & $3.09$ & (1.37) & 3.42 & $3.02^{*}$ & (1.83) & 6.27 & $3.43^{*}$ & (1.76) & 7.84 & 381 \\
+\quad Cyclical Log Claims Ratio & $3.94^{*}$ & (1.72) &  & $2.13$ & (0.94) &  & $-0.78$ & (-0.53) &  &  \\
+\multicolumn{11}{l}{Horse Race 4 (2001--2026): Permanent Loss vs.\ JOLTS Layoff Rate} \\
+\quad Permanent Job Losers Ratio & $4.49^{*}$ & (1.84) & 4.16 & $3.53^{**}$ & (2.23) & 8.06 & $2.80$ & (1.56) & 7.92 & 297 \\
+\quad JOLTS Layoff Rate & $3.73^{*}$ & (1.93) &  & $2.60^{**}$ & (2.24) &  & $0.92$ & (1.04) &  &  \\
+\multicolumn{11}{l}{Horse Race 5 (2001--2026): JOLTS Layoff Rate vs.\ JOLTS Quit Rate} \\
+\quad JOLTS Layoff Rate (``Falling Off'') & $3.29^{*}$ & (1.78) & 3.25 & $1.77$ & (1.26) & 9.58 & $0.30$ & (0.28) & 8.98 & 297 \\
+\quad JOLTS Quit Rate (``Climbing'') & $-3.40$ & (-1.40) &  & $-4.24^{***}$ & (-2.66) &  & $-3.14^{**}$ & (-2.00) &  &  \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}
+\parbox{\textwidth}{\footnotesize \textit{Notes:} Predictive regressions of annualized $h$-month ahead cumulative log market excess returns $\frac{1200}{h}\sum_{j=1}^{h}\ln(1+R_{m,t+j}^{e})$ on standardized predictors ($\hat{\beta}$ in annualized percentage points per 1-SD increase). Newey--West Bartlett HAC $t$-statistics with $h-1$ lags ($2, 11, 23$ lags) are reported in parentheses; $R^2$ (\%) follows Schmidt's (2025) Table~5 estimator $100\times[1 - \overline{e^2}/\text{Var}(y)]$. On the original 1967:02--2012:12 sample ($N=551$), raw initial claims yield $R^2 = 2.42\%, 6.36\%, 5.07\%$ ($t = 2.42, 2.44, 1.60$), matching Schmidt's Table~5 ($2.40\%, 6.37\%, 4.96\%$). In the full 1967--2026 sample, April 2020 exhibits extreme OLS hat-matrix leverage $h_{\text{Apr\,2020}} = 0.379$ (Mar--May 2020 = $52.4\%$ of 60-year predictor variance) for raw claims, compared with $h_{\text{Apr\,2020}} = 0.053$ ($10.2\%$) for log claims and $0.017$ ($4.5\%$) for winsorized claims (capped at the pre-2020 peak of $7.96\%$). Cyclical claims subtract the strictly backward-looking 36-month moving average ($\text{MA}_{36,t-1}$). CPS disaggregated unemployment series begin with the January 1994 CPS Redesign; JOLTS series begin in December 2000. $^{*}$, $^{**}$, and $^{***}$ denote two-sided significance at the $10\%$, $5\%$, and $1\%$ levels.}
+\end{table}

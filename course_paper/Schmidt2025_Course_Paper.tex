@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{courier}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.25em}
+
+\title{\vspace{-2.4em}\textbf{Climbing and Falling Off the Ladder Revisited:\\
+Pure-Python Replication, Post-2012 Pandemic Stress Tests, Cross-Sectional Pricing, and Structural Counterfactuals on Schmidt (2025)}\vspace{0.3em}}
+\author{Empirical Asset Pricing Course Paper\\
+\small Code \& Replication Repository: \url{https://github.com/jkh040607-sketch/AP-labor-market}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.6em}
+
+\begin{abstract}
+\noindent\singlespacing
+We study the asset pricing implications of idiosyncratic labor market event risk building on \hyperlink{ref:schmidt2025}{Schmidt (2025, \textit{Journal of Financial Economics})}. First, we provide a high-level synthesis of Schmidt's economic mechanism: administrative U.S.\ earnings records exhibit strongly countercyclical left skewness---workers ``climb the ladder'' in expansions and ``fall off the ladder'' via persistent earnings disasters in recessions---which generates a multiplicative jump wedge in the Epstein--Zin stochastic discount factor under incomplete markets. Second, we translate Schmidt's entire mixed MATLAB/Stata codebase into a pure-Python and parallel Numba pipeline that runs in $53$ seconds (a $100\times$ speedup over a 42-core MATLAB server) and matches all $14$ author-supplied reference tables byte-for-byte. Third, exploiting the fact that Schmidt's empirical return-predictability sample ends in December 2012 ($N=552$), we extend the U.S.\ sample through September 2026 ($N=716$, adding $164$ post-sample months) and conduct three interlocking extensions:
+\begin{enumerate}[leftmargin=1.6em, nosep, topsep=3pt]
+    \item \textbf{Post-Sample Predictability, COVID-19 Leverage, and Mechanism Decomposition:} Raw initial jobless claims suffer from a five-decade downward filing drift and an extreme $+27.3\sigma$ lockdown furlough spike in April 2020 (single-observation OLS leverage $h_{\text{Apr\,2020}}=0.379$). Restoring stationarity via backward-looking 36-month detrended log claims recovers strong full-sample ($1967\text{--}2026$) and pure post-Schmidt ($2013\text{--}2026$) out-of-sample predictability ($R^{2,\text{CT}}_{OS}=+4.72\%$, $p=0.014$ monthly; $+13.69\%$, $p=0.042$ quarterly), outperforming all $12$ Welch--Goyal predictors. Disaggregating unemployment inflows shows that cyclical claims capture 1-quarter market rebounds, whereas \emph{permanent job losers}---true human-capital scarring---dominate 1- to 2-year risk premia and deliver the largest investor utility gain ($\Delta\text{CER}_{\gamma=3}=+189$ bps/year, Sharpe ratio $0.95$ vs.\ $0.77$ benchmark), while voluntary JOLTS quits negatively predict future excess returns ($1\text{-year } R^2=8.61\%$).
+    \item \textbf{Cross-Sectional Equity Pricing:} Time-varying predictability from labor event risk concentrates heavily in small, value, high-beta, and procyclical durable industries (1-year $R^2 = 17.97\%$ for Small-Value vs.\ $0.72\%$ for Big-Growth; $21.83\%$ for the Small-Value minus Big-Growth spread on log claims). In two-pass Fama--MacBeth regressions on the $25$ Size $\times$ B/M portfolios, innovations in jobless claims carry a significant negative risk price ($\lambda_{\text{claims}}=-0.571$, Shanken $t=-2.47$), raising cross-sectional $R^2$ from $9.6\%$ (CAPM) to $50.2\%$, though pricing power attenuates across the expanded $55$-portfolio Size/B/M plus 30-Industry universe (\hyperlink{ref:lns2010}{Lewellen, Nagel, and Shanken, 2010}).
+    \item \textbf{Structural General-Equilibrium Counterfactuals:} Solving the Chebyshev projection model under CARES-style fiscal tail buffering ($50\%$ disaster loss replacement) compresses the equity premium by $-307$ bps ($6.62\% \to 3.55\%$), structurally rationalizing the 2020 decoupling between temporary furlough claims and permanent scarring. Conversely, acyclical job-turnover shifts ($\lambda_0$) move only the precautionary risk-free rate, whereas a $1.5\times$ amplification in countercyclical displacement sensitivity ($|\lambda_1|$)---motivated by white-collar and AI automation risk---boosts the equity premium to $7.80\%$ and the Sharpe ratio to $0.35$.
+\end{enumerate}
+\end{abstract}
+
+\newpage
+
+\section{High-Level Summary of Schmidt (2025)}
+\label{sec:summary}
+
+\subsection{Empirical Motivation: ``Climbing and Falling Off the Ladder''}
+Standard representative-agent asset pricing models struggle to reconcile a high and countercyclical equity risk premium with smooth aggregate consumption growth unless investors exhibit extreme risk aversion or face large, persistent predictable components in aggregate consumption (\hyperlink{ref:meh1985}{Mehra and Prescott, 1985}; \hyperlink{ref:by2004}{Bansal and Yaron, 2004}). Following \hyperlink{ref:cd1996}{Constantinides and Duffie (1996)}, a rich incomplete-markets literature proposes that uninsurable idiosyncratic labor income risk can augment the pricing kernel if household income dispersion widens during recessions (\hyperlink{ref:storesletten2004}{Storesletten, Telmer, and Yaron, 2004}).
+
+However, large-scale U.S.\ Social Security Administration (SSA) longitudinal earnings records studied by \hyperlink{ref:gos2014}{Guvenen, Ozkan, and Song (2014)} overturn the conventional assumption of countercyclical Gaussian variance: the cross-sectional \emph{variance} of log earnings growth is nearly acyclical, whereas its \emph{third central moment (skewness)} is strongly procyclical (i.e., left-skewness is sharply countercyclical). \hyperlink{ref:schmidt2025}{Schmidt (2025)} places this asymmetric tail risk---which he terms \emph{labor market event risk}---at the center of macro-finance:
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item \textbf{Climbing the ladder in expansions:} During booms, the upper tail ($90\text{--}50$ percentile spread) expands as workers voluntarily switch employers and secure persistent wage gains.
+    \item \textbf{Falling off the ladder in recessions:} During downturns, upward mobility freezes while the lower tail ($50\text{--}10$ percentile spread) widens dramatically as displaced workers suffer large, persistent earnings losses ($15\%\text{--}40\%$ permanent human-capital scarring).
+\end{itemize}
+
+\subsection{Theoretical Asset Pricing Mechanism}
+Schmidt embeds countercyclical labor market disasters into a tractable incomplete-markets exchange economy with recursive \hyperlink{ref:ez1989}{Epstein and Zin (1989)} preferences (time discount factor $\delta$, relative risk aversion $\gamma$, and elasticity of intertemporal substitution $\psi$). Aggregate consumption growth $\Delta c_{t+1}$ and dividend growth $\Delta d_{t+1}$ load on a persistent macroeconomic state $x_t$ and stochastic volatility $\sigma_t^2$:
+\begin{align}
+    \Delta c_{t+1} &= \mu_c + \phi_c x_t + \varphi_c \sigma_t \eta_{c,t+1}, \\
+    x_{t+1} &= \rho_x x_t + \varphi_x \sigma_t \eta_{x,t+1}, \qquad
+    \sigma_{t+1}^2 = (1-\rho_\sigma) + \rho_\sigma \sigma_t^2 + \varphi_\sigma \eta_{\sigma,t+1}.
+\end{align}
+Crucially, individual household consumption growth $\Delta c_{i,t+1} = \Delta c_{t+1} + \Delta s_{i,t+1}$ is subject to uninsurable permanent idiosyncratic disasters $J_{i,t+1} \sim \text{Poisson}(\lambda(x_{t+1}))$ with countercyclical intensity:
+\begin{equation}
+    \lambda(x_{t+1}) = \lambda_0 + \lambda_1 x_{t+1}, \qquad \lambda_1 < 0.
+    \label{eq:lambda}
+\end{equation}
+Conditional on a jump ($J_{i,t+1} \ge 1$), log consumption falls by a Gaussian disaster draw $\xi_{i,t+1} \sim \mathcal{N}(\mu_b, \sigma_b^2)$ with $\mu_b < 0$, shifted so $\mathbb{E}[\exp(\Delta s_{i,t+1}) \mid x_{t+1}] = 1$. Under autarkic incomplete-markets aggregation (\hyperlink{ref:cd1996}{Constantinides and Duffie, 1996}), individual wealth-to-consumption ratios are identical across agents because permanent shocks scale consumption and continuation utility homothetically. Integrating out idiosyncratic jumps yields an analytical multiplicative wedge in the economy-wide log stochastic discount factor (SDF):
+\begin{equation}
+    m_{t+1} = \theta \ln \delta - \frac{\theta}{\psi}\Delta c_{t+1} + (\theta - 1) r_{w,t+1} + \underbrace{\ln \mathbb{E}_i\!\left[\exp\!\big((1-\gamma)\Delta s_{i,t+1}\big) \,\big|\, x_{t+1}\right]}_{\text{Idiosyncratic Labor Disaster Wedge } \mathcal{W}(x_{t+1})},
+    \label{eq:sdf}
+\end{equation}
+where $\theta = \frac{1-\gamma}{1 - 1/\psi}$. Because $\gamma > 1$ and $\mu_b < 0$, the disaster moment-generating term
+\begin{equation}
+    \kappa_b = \exp\!\left((1-\gamma)\mu_b + \tfrac{1}{2}(1-\gamma)^2\sigma_b^2\right) - (1-\gamma)\!\left(\exp\!\big(\mu_b + \tfrac{1}{2}\sigma_b^2\big) - 1\right) - 1
+\end{equation}
+is large and positive. Consequently, $\mathcal{W}(x_{t+1})$ increases linearly with $\lambda(x_{t+1})$:
+\begin{enumerate}[leftmargin=1.6em, nosep]
+    \item \textbf{Amplified Equity Risk Premium:} Bad macroeconomic news ($\eta_{x,t+1} < 0$) lowers $x_{t+1}$, which simultaneously depresses equity cash flows/valuations \emph{and} raises the disaster probability $\lambda(x_{t+1})$. Marginal utility spikes precisely when stocks crash, generating a $6.62\%$ annual equity premium even when predictable aggregate consumption growth ($\phi_c$) is tiny.
+    \item \textbf{Low and Volatile Risk-Free Rate:} Precautionary savings against uninsurable tail disasters push the average risk-free rate down to $0.77\%$ (resolving the risk-free rate puzzle without $\delta > 1$), while time variation in $\lambda(x_t)$ generates realistic interest-rate volatility ($\sigma(R_f)=3.31\%$).
+    \item \textbf{Return Predictability from Labor Uncertainty:} Because equilibrium risk premia covary positively with the conditional variance and disaster intensity of labor market shocks, high-frequency proxies for job-loss risk---specifically the ratio of initial unemployment insurance (UI) claims to lagged employment---robustly forecast aggregate stock market excess returns.
+\end{enumerate}
+
+\section{Pure-Python Replication of Key Findings}
+\label{sec:replication}
+
+\subsection{Computational Pipeline and Byte-Level Verification}
+The official replication package (\texttt{DOI:\,10.17632/4kwh3zzrrz.2}) chains three master scripts across MATLAB and Stata (\texttt{a\_matlab\_pt1.m}, \texttt{b\_stata.do}, and \texttt{c\_matlab\_pt2.m}) requiring roughly $92$ minutes on a 42-CPU server. To eliminate proprietary software dependencies and enable rapid counterfactual experimentation, we re-engineered the entire codebase in pure Python (\texttt{NumPy}, \texttt{SciPy}, and \texttt{Numba} multi-core JIT compilation):
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item \textbf{Stage 1 (MIDAS \& Three-Pass Regression Filter):} Extracts quarterly labor-skewness indices from 109 macro/financial series (\hyperlink{ref:wx2016}{Wu and Xia, 2016}) matched to annual SSA third central moments ($3.6\text{s}$).
+    \item \textbf{Stage 2 (Empirical Return Predictability \& Volatility Regressions):} Implements exact Stata-equivalent small-sample Bartlett-kernel Newey--West HAC inference and state-level employment volatility regressions ($0.5\text{s}$).
+    \item \textbf{Stage 3 (Fourier Inversion \& 2D Chebyshev Projection Solver):} Evaluates multi-year Poisson--Gamma characteristic functions via Bluestein Chirp-$Z$ transforms ($10{,}000 \times 3$ simulations in $27.2\text{s}$) and solves both the Value-Consumption (VC) and Wealth-Consumption (WC) Epstein--Zin fixed points over a $31 \times 31$ Chebyshev collocation grid with 4D Smolyak sparse-grid Gauss--Hermite quadrature ($385$ nodes, degree-9 moment error $5.1 \times 10^{-13}$), followed by $8 \times 50{,}000 = 400{,}000$ parallel Numba Monte Carlo histories in $20.6\text{s}$ ($53.2\text{s}$ end-to-end).
+\end{itemize}
+Across all $14$ author-provided reference LaTeX tables in the official repository (\texttt{Table 1, 3, 5, A1, A2, A4--A10}), our Python pipeline achieves a \textbf{0-byte \texttt{diff}} ($100\%$ character-for-character identity), while our VC and WC projection solutions agree to within $1.9 \times 10^{-10}$ across the state space.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../python_replication/Results/figure1panelA.pdf}
+        \caption{Extracted Quarterly Labor Skewness Indices (1962--2012)}
+        \label{fig:rep_fig1a}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../python_replication/Results/figure4.pdf}
+        \caption{Simulated Annual Log Income Growth Density}
+        \label{fig:rep_fig4}
+    \end{subfigure}
+    \caption{\textbf{Replication of Cyclical Earnings Skewness and Tail Disaster Densities.} Panel~(a) replicates Schmidt's Figure~1A showing 3PRF and forecast-combination quarterly skewness factors (optimal MIDAS decay $\rho=0.465$; 1-year and 5-year $R^2$ of $67.75\%$ and $74.82\%$). Panel~(b) replicates Figure~4 via Chirp-$Z$ Fourier inversion ($N_{\text{sim}}=10{,}000$ per regime), showing pronounced left-tail thickening and upper-tail compression during recessions.}
+    \label{fig:rep_income}
+\end{figure}
+
+\subsection{Milestone Replication Results: Earnings Tail Risk, Pricing Moments, and Predictability}
+Figure~\ref{fig:rep_income} and Table~\ref{tab:rep_calib_model} summarize the structural calibration and quantitative asset pricing findings. Panel~A of Table~\ref{tab:rep_calib_model} confirms that the calibrated Poisson--Gamma jump process accurately reproduces both the cross-sectional dispersion and cyclical asymmetry of 5-year SSA log earnings changes: during recessions relative to expansions (\texttt{5\,yr R$-$E}), the lower-tail $50\text{--}10$ percentile spread widens by $+7.82$ log points in the data ($+9.52$ in the model), while the upper-tail $90\text{--}50$ spread contracts by $-7.94$ log points ($-7.39$ in the model), and time-series $R^2$ values for Kelley skewness reach $0.708\text{--}0.790$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact Pure-Python Replication of Calibrated Earnings Moments and Asset Pricing Models}
+\label{tab:rep_calib_model}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrr @{\hspace{1.8em}} llrrrrr}
+\toprule
+\multicolumn{4}{c}{\textbf{Panel A: SSA Earnings Distribution Fit (Table 1)}} & \multicolumn{7}{c}{\textbf{Panel B: Quantitative Asset Pricing Simulations (Table 4, $50{,}000$ Sims)}} \\
+\cmidrule(r){1-4} \cmidrule(l){5-11}
+Earnings Moment & Horizon & Data & Model & Asset Pricing Moment & Data & Mkts & Baseline & No Cov. & Less CF Vol & IID Cons \\
+\midrule
+50--10 Spread & 5 yr Exp & 64.65 & 63.28 & $\mathbb{E}[R_m - R_f]$ (\%) & 7.09 & Inc & \textbf{6.62} & 5.55 & 6.21 & \textbf{5.47} \\
+50--10 Spread & 5 yr Rec & 72.47 & 72.81 &  &  & RA & 3.37 & 3.10 & 1.32 & 0.53 \\
+50--10 Spread & 5 yr R$-$E & \textbf{7.82} & \textbf{9.52} & $\sigma(R_m)$ (\%) & 20.28 & Inc & 23.55 & 19.72 & 23.99 & 23.69 \\
+90--50 Spread & 5 yr Exp & 52.02 & 51.64 &  &  & RA & 26.17 & 22.77 & 25.80 & 25.43 \\
+90--50 Spread & 5 yr Rec & 44.08 & 44.26 & $\mathbb{E}[R_f]$ (\%) & 0.57 & Inc & \textbf{0.77} & 0.77 & 0.81 & 0.86 \\
+90--50 Spread & 5 yr R$-$E & \textbf{$-$7.94} & \textbf{$-$7.39} &  &  & RA & 2.12 & 2.12 & 3.78 & 3.78 \\
+95--50 Spread & 5 yr R$-$E & $-$15.40 & $-$15.18 & $\sigma(R_f)$ (\%) & 2.86 & Inc & \textbf{3.31} & 3.30 & 3.15 & 3.08 \\
+99--50 Spread & 5 yr R$-$E & $-$26.73 & $-$18.67 &  &  & RA & 0.27 & 0.27 & 0.07 & 0.00 \\
+90--10 Spread & 1 yr Exp & 58.71 & 58.31 & $\mathbb{E}[pd]$ (log) & 3.36 & Inc & \textbf{3.29} & 3.36 & 3.41 & 3.62 \\
+Std.\ Deviation & 5 yr Exp & 66.47 & 62.36 &  &  & RA & 4.36 & 4.02 & 4.56 & 5.82 \\
+Kurtosis & 5 yr All & 10.85 & 10.53 & $\sigma(pd)$ (log) & 0.45 & Inc & 0.21 & 0.19 & 0.20 & 0.19 \\
+TS $R^2$: Kelley Skew & 1 / 5 yr & --- & 0.71 / 0.79 & $\sigma(\Delta c)$ (\%) & 2.16 & Both & 2.03 & 2.03 & 2.05 & 2.05 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{3pt}
+\parbox{\textwidth}{\footnotesize \textit{Notes:} Panel~A excerpts our byte-identical replication of Schmidt's Table~1 matching cross-sectional percentiles (in log points $\times 100$) and time-series $R^2$ from \hyperlink{ref:gos2014}{Guvenen, Ozkan, and Song (2014)}. Panel~B reproduces Schmidt's Table~4 medians across $50{,}000$ simulated 344-quarter histories (\texttt{Inc} = Incomplete Markets with $\gamma=11, \psi=2, \delta=0.9745, \lambda_0=0.0065, \lambda_1=-0.0026, \mu_b=-0.18, \sigma_b=0.115$; \texttt{RA} = Representative Agent with $\lambda_0=\lambda_1=0$).}
+\end{table}
+
+Panel~B of Table~\ref{tab:rep_calib_model} highlights the paper's central structural result. In the baseline incomplete-markets economy (\texttt{Inc}), the median equity risk premium is $6.62\%$ (vs.\ $7.09\%$ in U.S.\ data), the mean risk-free rate is $0.77\%$ (data: $0.57\%$), interest-rate volatility is $3.31\%$ (data: $2.86\%$), and the mean log price-dividend ratio is $3.29$ (data: $3.36$). Shutting down idiosyncratic disaster risk in the representative-agent (\texttt{RA}) benchmark cuts the equity premium nearly in half to $3.37\%$ and collapses $\sigma(R_f)$ to $0.27\%$. Even more strikingly, when predictable aggregate consumption growth is eliminated entirely (\texttt{IID Cons}, $\phi_c=0$), the representative-agent equity premium collapses to $0.53\%$, whereas incomplete markets still generate a \textbf{$5.47\%$} equity premium purely from countercyclical labor market disaster risk.
+
+Finally, Figure~\ref{fig:rep_fig2} and our byte-identical replication of Schmidt's Table~5 ($1967\text{--}2012$, $N=552$) confirm his baseline empirical prediction: \texttt{initial\_claims\_ratio} forecasts 1-quarter, 1-year, and 2-year market excess returns with $R^2 = 2.40\%$ ($t=2.42$), $6.37\%$ ($t=2.44$), and $4.96\%$ ($t=1.58$), and forecasts the Dominant Market Factor (\texttt{DMF}) of \hyperlink{ref:bls2023}{Byun, Loudis, and Schmidt (2023)} with $R^2 = 4.47\%$ ($t=3.42$), $12.45\%$ ($t=3.83$), and $10.93\%$ ($t=2.74$), outperforming individual Welch--Goyal valuation ratios.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.74\textwidth]{../python_replication/Results/figure2.pdf}
+    \caption{\textbf{Replication of Figure~2: Co-Movement of Initial Claims, Labor Skewness, and Employment Volatility (1965--2012).} Initial jobless claims spike synchronously with cross-sectional employment growth volatility and drops in the earnings skewness index during NBER recessions (shaded).}
+    \label{fig:rep_fig2}
+\end{figure}
+
+\FloatBarrier
+
+\section{Extension I: Post-2012 Sample Update, COVID-19 Tail Leverage, and the ``Permanent vs.\ Temporary'' Mechanism}
+\label{sec:ext1}
+
+\subsection{The 2013--2026 Out-of-Sample Window and Splicing Verification}
+Inspection of Schmidt's underlying empirical files reveals that although the paper appeared in print in 2025, its return-predictability sample in Table~5 ends in \textbf{December 2012} ($N=552$ monthly observations from 1967:02 to 2012:12). This leaves nearly fourteen years ($2013\text{:}01\text{--}2026\text{:}09$, $164$ new monthly observations) of genuine post-sample history spanning three extraordinary macroeconomic regimes: the prolonged 2013--2019 low-unemployment expansion, the March--April 2020 COVID-19 lockdown shock, and the 2021--2026 post-pandemic labor tightness (``Great Resignation'') and monetary-tightening tech-layoff cycle.
+
+By auditing the Excel formulas in Schmidt's raw workbook (\texttt{Hamilton\_Owyang\_extended}), we recover the exact closed-form construction of his predictor:
+\begin{equation}
+    \text{InitialClaimsRatio}_t = \frac{12 \times \text{IC4WSA}_{t,\text{EoP}}}{\text{CE16OV}_{t-1} \times 1{,}000},
+    \label{eq:claims_formula}
+\end{equation}
+where $\text{IC4WSA}_{t,\text{EoP}}$ is the monthly end-of-period 4-week moving average of seasoned initial UI claims and $\text{CE16OV}_{t-1}$ (\texttt{LNS12000000}) is lagged civilian employment (in thousands). Reconstructing~\eqref{eq:claims_formula} from live Federal Reserve Economic Data (FRED) through September 2026 achieves a \textbf{$0.999960$ correlation} with Schmidt's original series over their 560-month overlap ($1967\text{:}02\text{--}2013\text{:}09$, maximum absolute vintage revision $8.9 \times 10^{-4}$). We merge this series with updated Fama--French factors through 2026:09, updated \hyperlink{ref:gw2008}{Welch and Goyal (2008)} monthly predictors through 2025:12, Current Population Survey (CPS) disaggregated unemployment series---Permanent Job Losers (\texttt{LNS13026638}) vs.\ Temporary-Job/Layoff Separations (\texttt{LNS13026637})---and Job Openings and Labor Turnover Survey (JOLTS) Layoff (\texttt{JTSLDR}) and Voluntary Quit (\texttt{JTSQUR}) rates.
+
+\subsection{Secular UI Drift, COVID-19 Extreme Leverage, and Disaggregated Horse Races}
+Panel~A of Figure~\ref{fig:ext1} and Table~\ref{tab:ext1_mechanism_subsamples} uncover two powerful econometric and economic phenomena when extending Schmidt's regressions to 2026:
+\begin{enumerate}[leftmargin=1.6em, nosep]
+    \item \textbf{Secular Downward UI Drift vs.\ COVID-19 Leverage ($+27.3\sigma$):} Across five decades, raw UI claims relative to employment drifted secularly downward---from an average of $4.3\%$ in 1967--1990 to $1.5\%\text{--}1.8\%$ during 2015--2019 and 2022--2026---reflecting declining UI take-up, workforce aging, and gig/service sector shifts. Consequently, un-detrended raw claims lose in-sample power in the pre-COVID extended sample ($1967\text{--}2019$: 1-year $R^2=2.19\%$, $t=1.53$). Conversely, in April 2020 raw claims exploded to \textbf{$36.02\%$} ($+27.3$ pre-2020 standard deviations, dwarfing the 1982 postwar peak of $7.96\%$) just prior to a $+52.1\%$ 12-month equity market rally. While raw claims appear highly significant over $1967\text{--}2026$ ($\hat{\beta}_{12}=3.17$, $t=3.28$, $R^2=3.79\%$), hat-matrix diagnostics show extreme single-episode OLS leverage: April 2020 alone carries diagonal leverage $h_{\text{Apr\,2020}}=0.379$ ($133.6\times$ the sample mean), and March--May 2020 account for $52.4\%$ of 60-year predictor variance.
+    \item \textbf{Restoring Stationarity via Backward-Looking Stochastic Detrending:} Applying the same strictly backward-looking moving-average detrending that Schmidt applies to interest rates ($\text{CyclicalLogClaims}_t = \ln\text{Claims}_t - \frac{1}{36}\sum_{j=1}^{36}\ln\text{Claims}_{t-j}$) simultaneously removes secular UI drift and compresses COVID-19 leverage ($h_{\text{Apr\,2020}}$ drops 7-fold), yielding robust full-sample predictability across $1967\text{--}2026$: $\hat{\beta}_{3}=4.90^{***}$ ($t=3.14$, $R^2=2.41\%$) and $\hat{\beta}_{12}=3.41^{***}$ ($t=2.80$, $R^2=4.31\%$). Winsorizing raw claims at the pre-2020 maximum ($7.96\%$, slashing $h_{\text{Apr\,2020}}$ to $0.017$) likewise preserves significance ($\hat{\beta}_3=3.98^{**}$, $\hat{\beta}_{12}=2.56^{*}$).
+\end{enumerate}
+
+\input{../extensions/results/table_ext1_mechanism_subsamples.tex}
+
+Panel~B of Table~\ref{tab:ext1_mechanism_subsamples} directly tests Schmidt's microeconomic premise. In his model, asset prices respond to \emph{persistent, uninsurable human-capital losses} (``falling off the ladder''), not brief recall furloughs. Prior to 2020 ($1994\text{--}2019$), initial UI claims and CPS Permanent Job Losers co-moved tightly ($\rho=0.678$); across $1994\text{--}2026$, their correlation drops to $\rho=0.245$ because Spring 2020 UI claims were overwhelmingly temporary pandemic furloughs while permanent job loss rose only moderately ($2.52\%$ vs.\ $4.93\%$ in 2009). Bivariate horse races reveal a sharp \textbf{horizon decomposition}:
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item At the short \textbf{1-quarter horizon ($h=3$)}, cyclical UI claims ($\hat{\beta}=3.94^{*}$, $t=1.72$) and JOLTS layoff rates ($\hat{\beta}=3.73^{*}$, $t=1.93$) capture acute recessionary liquidity and rebound premia.
+    \item At \textbf{1-year and 2-year horizons ($h=12, 24$)}, \textbf{Permanent Job Losers} dominate completely ($\hat{\beta}_{12}=3.02^{*}, t=1.83, R^2=6.27\%$; $\hat{\beta}_{24}=3.43^{*}, t=1.76, R^2=7.84\%$), driving cyclical UI claims to zero ($\hat{\beta}_{24}=-0.78, t=-0.53$). Pre-COVID ($1994\text{--}2019$), permanent job loss subsumes $100\%$ of log claims' predictive content ($R^2=7.77\%$ at 12m and $13.06\%$ at 24m).
+    \item Testing the \textbf{``Climbing the Ladder''} channel directly via the JOLTS Voluntary Quits Rate ($2001\text{--}2026$) shows that a freeze in voluntary job-to-job mobility strongly predicts higher future equity excess returns ($\hat{\beta}_{12}=-4.79^{***}, t=-3.31, R^2=8.61\%$; $\hat{\beta}_{24}=-3.27^{**}, t=-2.22, R^2=8.97\%$), dominating JOLTS layoffs in bivariate regressions ($R^2=9.58\%$).
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{../extensions/results/fig_ext1_covid_and_oos.pdf}
+    \caption{\textbf{Pandemic Divergence of Labor Event-Risk Proxies and Real-Time Out-of-Sample Forecast Performance (1967--2026).} Panel~A compares standardized log initial claims, CPS permanent job losers, and temporary-job losses, highlighting their tight pre-2020 co-movement and dramatic 2020 furlough divergence. Panel~B plots cumulative squared forecast-error differences ($\Delta\text{CumSSE}_t$) under Campbell and Thompson (2008) forecasts; upward slopes denote out-of-sample gains over the historical mean.}
+    \label{fig:ext1}
+\end{figure}
+
+\subsection{Out-of-Sample Predictability and Real-Time Asset Allocation}
+Schmidt's Table~5 reports only in-sample $R^2$. Following \hyperlink{ref:gw2008}{Welch and Goyal (2008)}, \hyperlink{ref:ct2008}{Campbell and Thompson (2008)}, and \hyperlink{ref:gwz2024}{Goyal, Welch, and Zafirov (2024)}, Table~\ref{tab:ext2_oos_allocation} and Figure~\ref{fig:ext1}B evaluate strictly recursive expanding-window out-of-sample forecasts $\hat{r}_{t+h|t}$ (using only completed returns $s+h \le t$, zero look-ahead bias) and real-time portfolio allocation ($w_t \in [0, 1.5]$) for a mean--variance investor with $\gamma \in \{3, 5\}$.
+
+\input{../extensions/results/table_ext2_oos_allocation.tex}
+
+In the \textbf{pure post-Schmidt out-of-sample window ($2013\text{:}01\text{--}2025\text{:}12$, Panel~B; and through $2026\text{:}09$)}, every canonical Welch--Goyal valuation and yield predictor---and their 12-predictor equal-weighted combination ($R^2_{OS}=-0.45\%$, $\Delta\text{CER}_{\gamma=3}=-49$ bps/yr)---fails to beat the historical mean. By contrast:
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item \textbf{Cyclical Log Claims} achieves a monthly out-of-sample \textbf{$R^2_{OS} = +4.27\%$} (\hyperlink{ref:cw2007}{Clark and West, 2007} $t=2.00, p=0.023$) under unconstrained OLS and \textbf{$R^{2,\text{CT}}_{OS} = +4.72\%$} ($t=2.21, p=0.014$) under Campbell--Thompson truncation ($+4.40\%, p=0.014$ through 2026:09), and \textbf{$+12.74\%$ to $+13.69\%$} ($p=0.038$) on non-overlapping quarterly forecasts (Panel~C), generating \textbf{$+169$ to $+227$ bps/year} in certainty-equivalent utility gains and lifting the annualized Sharpe ratio from $0.77$ to $0.89$.
+    \item \textbf{Permanent Job Losers} delivers positive monthly ($+0.77\%$) and quarterly ($+2.57\%, p=0.086$) $R^2_{OS}$ alongside the \textbf{highest investor utility gain of any predictor: $\Delta\text{CER}_{\gamma=3} = +189$ bps/year and a Sharpe ratio of $0.95$} (vs.\ $-61$ bps/year and $R^2_{OS}=-0.43\%$ for Temporary-Job Loss). Notably, while raw un-detrended claims post a positive $R^2_{OS}$ ($+1.39\%$) due to Spring 2020, their secular downward drift induces chronically pessimistic equity weights during the 2015--2019 and 2023--2026 expansions ($\Delta\text{CER}_{\gamma=3}=-259$ bps/year), underscoring the practical importance of cyclical detrending.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Extension II: Cross-Sectional Asset Pricing of Labor Event Risk}
+\label{sec:ext2}
+
+Schmidt (2025) focuses on the aggregate market portfolio. However, if countercyclical labor disaster risk drives time variation in the aggregate SDF~\eqref{eq:sdf}, equities whose cash flows and continuation values covary more strongly with domestic employment downturns---small, financially distressed value, high-beta, and durable-goods firms---must exhibit (i) substantially stronger time-series return predictability from labor event-risk proxies and (ii) a cross-sectional return premium compensating for crash exposure when job-loss disasters spike.
+
+\subsection{Heterogeneous Predictability Across Characteristics, Beta, and Industries}
+Table~\ref{tab:ext3a_heterogeneous_pred} and Figure~\ref{fig:ext2}A report 3-, 12-, and 24-month predictive regressions across Fama--French Size $\times$ Book-to-Market portfolios, Market Beta deciles, and 17 industries over $1967\text{--}2026$.
+
+\input{../extensions/results/table_ext3a_heterogeneous_pred.tex}
+
+The cross-sectional heterogeneity is striking and strictly monotonic along economic vulnerability dimensions:
+\begin{enumerate}[leftmargin=1.6em, nosep]
+    \item \textbf{Size and Value Amplification:} Whereas the aggregate market exhibits a 1-year $R^2$ of $3.65\%$ ($\beta_{12}=+3.17^{***}, t=3.28$), \textbf{Small-Value ($S_1/B_5$)} yields \textbf{$\beta_{12}=+10.39^{***}$ ($t=5.40$) and $R^2 = 17.97\%$} at 1 year ($13.10\%$ at 2 years), whereas \textbf{Big-Growth ($S_5/B_1$)} is economically and statistically flat ($\beta_{12}=+1.52, t=1.12, R^2=0.72\%$). Consequently, jobless claims strongly forecast the long-short \textbf{Small-Value minus Big-Growth} return spread ($1\text{-year } R^2=16.74\%, t=3.65$ on raw claims; \textbf{$R^2=21.83\%, t=6.62$} on log claims), as well as \texttt{SMB} ($R^2=10.02\%, t=3.08$) and \texttt{HML} (2-year $R^2=11.98\%, t=2.86$).
+    \item \textbf{Monotonic Market Beta Scaling:} Across beta-sorted portfolios (Panel~B), 1-year predictive slopes rise monotonically from $+1.73^{***}$ ($R^2=2.07\%$) in the lowest-beta decile to $+6.92^{***}$ ($R^2=5.21\%$) in the highest-beta decile, predicting the \texttt{Hi\,10 $-$ Lo\,10} spread ($\beta_{12}=+5.39^{***}, t=3.60$).
+    \item \textbf{Procyclical Durables vs.\ Defensive Non-Cyclicals:} Across the 17 Fama--French industries (Panel~C and Figure~\ref{fig:ext2}A), procyclical discretionary and manufacturing sectors load heavily on labor event risk---Automobiles ($R^2=11.33\%, t=4.99$), Apparel \& Textiles ($R^2=10.83\%$; $19.29\%$ on permanent job loss), and Consumer Durables ($R^2=9.80\%, t=5.34$)---whereas defensive necessities such as Utilities ($R^2=1.48\%$) and Drugs, Soap \& Tobacco ($R^2=0.23\%, t=1.02$) are nearly invariant. An equal-weighted Cyclical-minus-Defensive industry portfolio is highly predictable at 1 quarter ($R^2=5.78\%, t=5.36$) and 1 year ($R^2=11.75\%, t=5.49$).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../extensions/results/fig_ext2_cross_section.pdf}
+    \caption{\textbf{Cross-Sectional Implications of Labor Market Event Risk (1967--2026).} Panel~A ranks 1-year predictive $R^2$ across the 17 Fama--French industries relative to the aggregate market ($3.65\%$). Panel~B plots realized vs.\ predicted annualized excess returns from two-pass Fama--MacBeth regressions across the 25 Size $\times$ B/M and 30 Industry portfolios.}
+    \label{fig:ext2}
+\end{figure}
+
+\subsection{Two-Pass Fama--MacBeth Pricing and the Lewellen--Nagel--Shanken Diagnostic}
+To test whether contemporaneous innovations in labor disaster risk price the cross section of average returns, we extract standardized AR(1) innovations $\varepsilon^{\text{claims}}_t$ from $\ln(\text{InitialClaimsRatio}_t)$ ($\hat{\rho}=0.963$) and $\varepsilon^{\text{perm}}_t$ from $\ln(\text{PermJobLossRatio}_t)$ ($\hat{\rho}=0.993$). Because $\varepsilon^{\text{claims}}_t > 0$ represents an unexpected surge in job-loss risk (an adverse SDF jump), assets with more negative betas ($\beta_{i,\text{claims}} < 0$) suffer losses precisely when household marginal utility spikes and should command higher expected returns, implying a \emph{negative} factor risk price ($\lambda_{\text{claims}} < 0$). Table~\ref{tab:ext3b_cross_section_fm} reports two-pass \hyperlink{ref:fm1973}{Fama and MacBeth (1973)} estimates with exact \hyperlink{ref:shanken1992}{Shanken (1992)} errors-in-variables (EIV) $t$-statistics.
+
+\input{../extensions/results/table_ext3b_cross_section_fm.tex}
+
+Table~\ref{tab:ext3b_cross_section_fm} illustrates both the explanatory strength of labor event risk on characteristic-sorted portfolios and the discipline of the \hyperlink{ref:lns2010}{Lewellen, Nagel, and Shanken (2010)} critique:
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item On the canonical \textbf{25 Size $\times$ Book-to-Market cross section} (Panel~B, Rows 1--4), the single-factor CAPM fails completely ($R^2=9.6\%$, $\text{MAE}=1.64\%$/yr, $\lambda_{\text{MKT}}=-0.392$). Adding $\varepsilon^{\text{claims}}_t$ yields a negative and statistically significant labor-disaster risk price \textbf{$\lambda_{\text{claims}} = -0.571^{**}$ ($t_{\text{NW}}=-2.53$, $t_{\text{Shanken}}=-2.47$)}, \textbf{jumping cross-sectional $R^2$ five-fold to $50.2\%$} and slashing pricing errors to $1.13\%$/yr (open circles in Figure~\ref{fig:ext2}B). Moreover, $\lambda_{\text{claims}}$ remains significant after controlling for Fama--French 3-factor ($\lambda_{\text{claims}}=-0.272^{**}, t_{\text{Shanken}}=-1.99, R^2=63.3\%$) and 5-factor ($\lambda_{\text{claims}}=-0.250^{*}, t_{\text{Shanken}}=-1.79, R^2=72.5\%$) exposures.
+    \item Expanding the test universe to \textbf{42 portfolios} (25 Size $\times$ B/M $+$ 17 Industries) preserves marginal two-factor significance ($\lambda_{\text{claims}}=-0.299^{*}, t_{\text{Shanken}}=-1.77, R^2=17.3\%$ vs.\ $0.2\%$ for CAPM), but expanding further to all \textbf{55 portfolios} (25 Size $\times$ B/M $+$ 30 granular industries, Panel~A) or using 60-month rolling out-of-sample betas attenuates $\lambda_{\text{claims}}$ to $-0.136$ ($t_{\text{Shanken}}=-0.89, R^2=4.3\%$). Intuitively, monthly non-traded macro innovations covary closely with the Size/Value distress factor structure, whereas idiosyncratic industry return dispersion (e.g., Tobacco, Coal, Healthcare) introduces substantial beta-estimation noise (indeed, even all five traded FF5 factors have $|t_{\text{Shanken}}| \le 1.49$ on the 55-portfolio universe over 1967--2026). Thus, labor market event risk manifests most cleanly in conditional time-varying risk premia across cyclical and distressed equities.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Extension III: Structural Counterfactuals --- Fiscal Tail Insurance vs.\ Countercyclical Displacement}
+\label{sec:ext3}
+
+Our empirical findings in Sections~\ref{sec:ext1}--\ref{sec:ext2} raise two structural questions that we answer directly inside our fast Python/Numba Chebyshev projection solver ($50{,}000$ simulations per economy, VC--WC discrepancy $< 6 \times 10^{-9}$, Euler equation residuals $< 5 \times 10^{-11}$):
+\begin{enumerate}[leftmargin=1.6em, nosep]
+    \item \emph{Fiscal UI Buffering:} How much do generous unemployment insurance transfers---such as the 2020 CARES Act supplements that cushioned household consumption during pandemic furloughs---compress the equilibrium equity premium and elevate the risk-free rate?
+    \item \emph{Level vs.\ Cyclicality of Displacement:} Why did the multi-decade secular decline in baseline UI filing rates ($\lambda_0$) not eliminate conditional return predictability, and how would heightened \emph{countercyclical} white-collar or AI-driven displacement ($|\lambda_1|$) reprice equities?
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Structural General-Equilibrium Counterfactuals: Social Insurance Buffering vs.\ Displacement Cyclicality ($50{,}000$ Simulations)}
+\label{tab:ext4_counterfactuals}
+\resizebox{\textwidth}{!}{%
+\input{../extensions/results/table_ext4_counterfactuals.tex}%
+}
+\vspace{4pt}
+\parbox{\textwidth}{\footnotesize \textit{Notes:} Finite-sample medians across $50{,}000$ simulated 344-quarter histories ($30$-year burn-in, common seed $2025$) solved via degree-4 2D Chebyshev collocation over $31 \times 31$ $(x_t, \sigma_t^2)$ grids with 4D Smolyak Gauss--Hermite quadrature. Both Value-Consumption (VC) and Wealth-Consumption (WC) solutions converge with Euler residuals $< 5 \times 10^{-11}$ and simulated moment differences $< 6 \times 10^{-9}$. Baseline Incomplete Markets parameters: $\gamma=11, \psi=2, \delta=0.9745, \lambda_0=0.0065, \lambda_1=-0.0026, \mu_b=-0.18, \sigma_b=0.115$. $R^2_{1\text{yr}}$ (\%) reports the median finite-sample 1-year predictive $R^2 \times 100$ of $R_{m,t+1}-R_{f,t+1}$ on $\log pd_t$ (data benchmark $3.12\%$ from Schmidt Table~5 \texttt{gw\_dy}). In Row~7 ($\lambda_1=0$), $\delta=0.973$ preserves the Gordon-growth transversality condition $\mathbb{E}[R_m] > g_d^*$ following Schmidt's low-premium convention.}
+\end{table}
+
+\subsection{Fiscal Tail-Risk Buffering and the Finite-Valuation Boundary}
+Panel~B of Table~\ref{tab:ext4_counterfactuals} and Figure~\ref{fig:ext4}A quantify the asset pricing power of social safety nets. When fiscal transfers replace $50\%$ of tail consumption losses upon displacement ($\mu_b: -0.18 \to -0.09$, $\sigma_b: 0.115 \to 0.0575$, Row~4), the equity premium drops by \textbf{$-307$ bps} ($6.62\% \to 3.55\%$, collapsing onto the Representative Agent benchmark of $3.35\%$), the Sharpe ratio falls by half ($0.28 \to 0.14$), and precautionary bond demand evaporates ($\mathbb{E}[R_f]$ rises from $0.77\%$ to $10.72\%$, while $\sigma(R_f)$ plunges from $3.31\%$ to $0.48\%$). Even moderate $33\%$ mean loss buffering without dispersion compression ($\mu_b=-0.12$, Row~5) trims the equity premium by \textbf{$-170$ bps} ($4.92\%$) and halves interest-rate volatility ($1.58\%$). This provides a clean structural explanation for why Spring 2020 temporary furloughs---paired with unprecedented federal UI replacement rates exceeding $100\%$ for low-wage workers---did not trigger GFC-scale permanent consumption scarring.
+
+Conversely, weakening social insurance ($\mu_b=-0.20$, Row~6) pushes the equity premium to $7.36\%$ and drives the risk-free rate negative ($-2.54\%$). Sweeping $|\mu_b|$ continuously in Figure~\ref{fig:ext4}A uncovers an exact \textbf{Gordon--Growth / Hansen--Scheinkman transversality threshold} at $|\mu_b|^* \approx 0.207$ (holding $\delta=0.9745$ fixed): beyond $|\mu_b| > 0.207$, precautionary bond demand depresses $\mathbb{E}[R_f]$ below $-4.5\%$ so strongly that the total equity discount rate $\mathbb{E}[R_f] + \mathbb{E}[R_m-R_f]$ falls below risk-adjusted long-run dividend growth ($g_d^* \approx 4.15\%$/yr), causing equilibrium price-dividend ratios to diverge even though household consumption-wealth and bond recursions remain well-defined.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../extensions/results/fig_ext4_safety_net_vs_ai.pdf}
+    \caption{\textbf{General-Equilibrium Comparative Statics: Social Insurance Tail Buffering vs.\ Countercyclical Displacement Sensitivity.} Panel~A varies mean disaster consumption loss $|\mu_b|$ (shading the $|\mu_b|>0.207$ transversality boundary at fixed $\delta=0.9745$). Panel~B varies countercyclical jump intensity $|\lambda_1|$, illustrating that cyclicality---rather than acyclical turnover---drives both the equity premium and risk-free rate volatility.}
+    \label{fig:ext4}
+\end{figure}
+
+\subsection{Acyclical Turnover (\texorpdfstring{$\lambda_0$}{lambda0}) vs.\ Countercyclical Displacement (\texorpdfstring{$\lambda_1$}{lambda1})}
+Panel~C of Table~\ref{tab:ext4_counterfactuals} and Figure~\ref{fig:ext4}B establish a sharp theoretical separation that directly mirrors our empirical detrending findings in Section~\ref{sec:ext1}:
+\begin{itemize}[leftmargin=1.6em, nosep]
+    \item \textbf{Acyclical disaster intensity only moves $R_f$, not the equity premium:} Shutting down cyclicality ($\lambda_1 = 0$ while keeping $\lambda_0 = 0.0065$ and $-18\%$ jumps, Row~7) destroys incomplete-markets asset pricing dynamics: $\mathbb{E}[R_m-R_f]$ collapses from $6.62\%$ to \textbf{$2.91\%$} and $\sigma(R_f)$ plunges by $92\%$ ($3.31\% \to 0.26\%$). Conversely, raising the acyclical baseline turnover rate by $+30\%$ ($\lambda_0 = 0.00845$, Row~8) adds virtually \textbf{zero} equity premium ($+10$ bps, $6.62\% \to 6.72\%$), manifesting entirely as a $-293$ bps precautionary drop in the level of the risk-free rate ($0.77\% \to -2.16\%$). This explains structurally why a gradual secular drift in baseline UI filing rates ($\lambda_0$) does not alter conditional equity risk premia once detrended.
+    \item \textbf{Countercyclical Technological / White-Collar Displacement ($|\lambda_1| \uparrow$):} Motivated by recent evidence that automation and AI adoption concentrate permanent displacement during macroeconomic tightening (\hyperlink{ref:ks2022}{Kogan, Papanikolaou, Schmidt, and Seegmiller, 2022}), amplifying countercyclical jump sensitivity by $1.5\times$ ($\lambda_1 = -0.0039$, Row~9) raises the equity premium by \textbf{$+118$ bps to $7.80\%$}, lifts the market Sharpe ratio to \textbf{$0.35$} (matching the historical U.S.\ benchmark of $0.35$), increases risk-free rate volatility to $4.89\%$, and strengthens 1-year return predictability ($R^2_{1\text{yr}}$ rises from $1.88\%$ to $2.55\%$ median / $3.98\%$ mean), while keeping the mean risk-free rate realistic ($0.48\%$).
+\end{itemize}
+
+\FloatBarrier
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+By building a verified, 100$\times$ faster pure-Python replication of \hyperlink{ref:schmidt2025}{Schmidt (2025)} and extending his 1967--2012 empirical laboratory through September 2026, this paper demonstrates both the enduring power and the nuanced boundaries of labor market event risk in asset pricing.
+
+Three main conclusions emerge. First, naive linear regressions on raw initial UI claims over 1967--2026 conflate a secular five-decade decline in baseline filing rates with an unprecedented $+27.3\sigma$ temporary furlough surge in April 2020. Once secular drift is removed via backward-looking cyclical detrending---or once unemployment is disaggregated into CPS \emph{Permanent Job Losers} and JOLTS \emph{Voluntary Quits}---labor market event risk strongly outperforms all twelve Welch--Goyal predictors out-of-sample over 2013--2026 ($R^{2,\text{CT}}_{OS} = +4.72\%$ monthly and $+13.69\%$ quarterly; investor utility gains up to $+189\text{--}227$ bps/year), with permanent human-capital loss governing 1- to 2-year risk premia. Second, in the equity cross section, predictability from labor disaster risk is up to twenty-five times stronger for small, distressed-value, and procyclical durable-goods firms ($R^2 = 10\%\text{--}22\%$) than for large growth and defensive utility/staple firms ($R^2 < 1.5\%$), and jobless-claims innovations explain $50.2\%$ of average return variation across the 25 Size $\times$ B/M portfolios ($t_{\text{Shanken}}=-2.47$), subject to standard errors-in-variables attenuation across wider industry cross sections. Third, general-equilibrium counterfactuals confirm that fiscal tail insurance (CARES-style UI replacement) powerfully compresses equity risk premia, whereas heightened countercyclical displacement---rather than acyclical job turnover---is the key structural driver of equity risk premia and interest-rate volatility.
+
+\vspace{0.8em}
+\section*{References}
+\begin{itemize}[leftmargin=0pt, label={}, itemsep=4pt, parsep=0pt]
+    \small
+    \item \hypertarget{ref:by2004}{}Bansal, R., and A. Yaron (2004). Risks for the long run: A potential resolution of asset pricing puzzles. \textit{Journal of Finance}, 59(4), 1481--1509.
+    \item \hypertarget{ref:bls2023}{}Byun, S. J., J. B. Loudis, and L. D. W. Schmidt (2023). Countercyclical risks and portfolio choice over the life cycle: Evidence and theory. Working Paper, MIT Sloan School of Management.
+    \item \hypertarget{ref:ct2008}{}Campbell, J. Y., and S. B. Thompson (2008). Predicting excess stock returns out of sample: Can anything beat the historical average? \textit{Review of Financial Studies}, 21(4), 1509--1531.
+    \item \hypertarget{ref:cw2007}{}Clark, T. E., and K. D. West (2007). Approximately normal tests for equal predictive accuracy in nested models. \textit{Journal of Econometrics}, 138(1), 291--311.
+    \item \hypertarget{ref:cd1996}{}Constantinides, G. M., and D. Duffie (1996). Asset pricing with heterogeneous consumers. \textit{Journal of Political Economy}, 104(2), 219--240.
+    \item \hypertarget{ref:ez1989}{}Epstein, L. G., and S. E. Zin (1989). Substitution, risk aversion, and the temporal behavior of consumption and asset returns: A theoretical framework. \textit{Econometrica}, 57(4), 937--969.
+    \item \hypertarget{ref:fm1973}{}Fama, E. F., and J. D. MacBeth (1973). Risk, return, and equilibrium: Empirical tests. \textit{Journal of Political Economy}, 81(3), 607--636.
+    \item \hypertarget{ref:gwz2024}{}Goyal, A., I. Welch, and A. Zafirov (2024). A comprehensive 2022 look at the empirical performance of equity premium prediction. \textit{Review of Financial Studies}, 37(11), 3490--3557.
+    \item \hypertarget{ref:gos2014}{}Guvenen, F., S. Ozkan, and J. Song (2014). The nature of countercyclical income risk. \textit{Journal of Political Economy}, 122(3), 621--660.
+    \item \hypertarget{ref:ks2022}{}Kogan, L., D. Papanikolaou, L. D. W. Schmidt, and B. Seegmiller (2022). Technology and labor displacement: Evidence from linking patents with worker-level data. NBER Working Paper 28876.
+    \item \hypertarget{ref:lns2010}{}Lewellen, J., S. Nagel, and J. Shanken (2010). A skeptical appraisal of asset pricing tests. \textit{Journal of Financial Economics}, 96(2), 175--194.
+    \item \hypertarget{ref:meh1985}{}Mehra, R., and E. C. Prescott (1985). The equity premium: A puzzle. \textit{Journal of Monetary Economics}, 15(2), 145--161.
+    \item \hypertarget{ref:schmidt2025}{}Schmidt, L. D. W. (2025). Climbing and falling off the ladder: Asset pricing implications of labor market event risk. \textit{Journal of Financial Economics}, 172, 104131.
+    \item \hypertarget{ref:shanken1992}{}Shanken, J. (1992). On the estimation of beta-pricing models. \textit{Review of Financial Studies}, 5(1), 1--33.
+    \item \hypertarget{ref:storesletten2004}{}Storesletten, K., C. I. Telmer, and A. Yaron (2004). Cyclical dynamics in idiosyncratic labor market risk. \textit{Journal of Political Economy}, 112(3), 695--717.
+    \item \hypertarget{ref:gw2008}{}Welch, I., and A. Goyal (2008). A comprehensive look at the empirical performance of equity premium prediction. \textit{Review of Financial Studies}, 21(4), 1455--1508.
+    \item \hypertarget{ref:wx2016}{}Wu, J. C., and F. D. Xia (2016). Measuring the macroeconomic impact of monetary policy at the zero lower bound. \textit{Journal of Money, Credit and Banking}, 48(2--3), 253--291.
+\end{itemize}
+
+\end{document}

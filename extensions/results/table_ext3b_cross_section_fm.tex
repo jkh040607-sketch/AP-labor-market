@@ -1,0 +1,55 @@
+\begin{table}[!htbp]
+\centering
+\caption{Cross-Sectional Pricing of Labor Market Event-Risk Innovations: Two-Pass Fama-MacBeth Regressions (1967--2026)}
+\label{tab:ext3b_cross_section_fm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: Baseline 55 Fama-French Portfolios (25 Size $\times$ B/M + 30 Industry Portfolios)}} \\
+\midrule
+Specification & (1) CAPM & (2) CAPM + Claims & (3) CAPM + Perm.\ Loss & (4) FF3 + Claims & (5) FF5 + Claims & (6) CAPM + Claims (Ex-COVID) \\
+Labor Innovation Proxy & --- & $\varepsilon^{\text{claims}}_t$ & $\varepsilon^{\text{perm}}_t$ & $\varepsilon^{\text{claims}}_t$ & $\varepsilon^{\text{claims}}_t$ & $\varepsilon^{\text{claims}}_t$ \\
+Sample Period & 1967--2026 & 1967--2026 & 1994--2026 & 1967--2026 & 1967--2026 & Ex-2020Q2 \\
+\midrule
+Intercept ($\lambda_0$, \%/mo) & $+0.669^{***}$ & $+0.706^{***}$ & $+0.604^{**}$ & $+0.633^{***}$ & $+0.765^{***}$ & $+0.603^{**}$ \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ & $(2.92)$ $[2.96]$ & $(2.91)$ $[2.96]$ & $(2.68)$ $[2.57]$ & $(3.04)$ $[2.79]$ & $(2.86)$ $[2.82]$ & $(2.25)$ $[2.28]$ \\
+Market Factor ($\lambda_{\text{MKT}}$, \%/mo) & $+0.033$ & $-0.039$ & $+0.176$ & $-0.014$ & $-0.142$ & $+0.086$ \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ & $(0.11)$ $[0.12]$ & $(-0.13)$ $[-0.13]$ & $(0.51)$ $[0.52]$ & $(-0.05)$ $[-0.05]$ & $(-0.46)$ $[-0.44]$ & $(0.26)$ $[0.28]$ \\
+Labor Disaster Innovation ($\lambda_{\text{Labor}}$, $\beta_{\text{Labor}}<0 \Rightarrow \lambda<0$) & --- & $-0.136$ & $+0.012$ & $+0.109$ & $+0.107$ & $+0.133$ \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ &  & $(-0.80)$ $[-0.89]$ & $(0.04)$ $[0.05]$ & $(0.71)$ $[0.73]$ & $(0.69)$ $[0.71]$ & $(0.78)$ $[0.74]$ \\
+Size Factor ($\lambda_{\text{SMB}}$, \%/mo) & --- & --- & --- & $+0.102$ & $+0.094$ & --- \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ &  &  &  & $(0.84)$ $[0.86]$ & $(0.77)$ $[0.81]$ &  \\
+Value Factor ($\lambda_{\text{HML}}$, \%/mo) & --- & --- & --- & $+0.161$ & $+0.176$ & --- \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ &  &  &  & $(1.16)$ $[1.34]$ & $(1.31)$ $[1.49]$ &  \\
+Profitability Factor ($\lambda_{\text{RMW}}$, \%/mo) & --- & --- & --- & --- & $+0.016$ & --- \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ &  &  &  &  & $(0.10)$ $[0.11]$ &  \\
+Investment Factor ($\lambda_{\text{CMA}}$, \%/mo) & --- & --- & --- & --- & $-0.051$ & --- \\
+\quad $(t_{\text{NW}})$ / $[t_{\text{Shanken}}]$ &  &  &  &  & $(-0.21)$ $[-0.23]$ &  \\
+\midrule
+Cross-Sectional $R^2$ (\%) & 0.1 & 4.3 & 5.1 & 16.7 & 19.0 & 2.0 \\
+Annualized MAE (\% p.a.) & 1.61 & 1.52 & 1.74 & 1.43 & 1.39 & 1.62 \\
+Shanken EIV Factor ($c$) & 0.000 & 0.019 & 0.002 & 0.019 & 0.033 & 0.019 \\
+Portfolios ($N$) / Months ($T$) & 55 / 717 & 55 / 714 & 55 / 389 & 55 / 714 & 55 / 714 & 55 / 711 \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Nested Cross-Sections (Lewellen-Nagel-Shanken 2010 Comparison, 1967--2026) and Rolling Beta Sorts}} \\
+\midrule
+Test Assets & \multicolumn{2}{c}{Model Specification} & $\lambda_{\text{MKT}}$ $[t_{\text{SH}}]$ & $\lambda_{\text{claims}}$ $(t_{\text{NW}})$ $[t_{\text{SH}}]$ & Cross-Sect.\ $R^2$ (\%) & Annualized MAE (\%) \\
+\cmidrule(lr){1-1} \cmidrule(lr){2-3} \cmidrule(lr){4-4} \cmidrule(lr){5-5} \cmidrule(lr){6-6} \cmidrule(lr){7-7}
+25 Size $\times$ B/M & \multicolumn{2}{c}{(1) CAPM} & $-0.392$ $[-0.95]$ & --- & 9.6 & 1.64 \\
+25 Size $\times$ B/M & \multicolumn{2}{c}{(2) CAPM + Claims} & $-0.137$ $[-0.29]$ & $-0.571^{**}$ $(-2.53)$ $[-2.47]$ & 50.2 & 1.13 \\
+25 Size $\times$ B/M & \multicolumn{2}{c}{(3) FF3 + Claims} & $-0.660^{**}$ $[-2.01]$ & $-0.272^{**}$ $(-2.05)$ $[-1.99]$ & 63.3 & 0.85 \\
+25 Size $\times$ B/M & \multicolumn{2}{c}{(4) FF5 + Claims} & $-0.562^{*}$ $[-1.67]$ & $-0.250^{*}$ $(-1.89)$ $[-1.79]$ & 72.5 & 0.80 \\
+42 Ports (25 SzBM + 17 Ind) & \multicolumn{2}{c}{(5) CAPM} & $-0.041$ $[-0.14]$ & --- & 0.2 & 1.55 \\
+42 Ports (25 SzBM + 17 Ind) & \multicolumn{2}{c}{(6) CAPM + Claims} & $-0.118$ $[-0.37]$ & $-0.299^{*}$ $(-1.63)$ $[-1.77]$ & 17.3 & 1.39 \\
+42 Ports (25 SzBM + 17 Ind) & \multicolumn{2}{c}{(7) FF3 + Claims} & $-0.237$ $[-0.86]$ & $-0.022$ $(-0.16)$ $[-0.15]$ & 32.1 & 1.16 \\
+42 Ports (25 SzBM + 17 Ind) & \multicolumn{2}{c}{(8) FF5 + Claims} & $-0.369$ $[-1.14]$ & $-0.037$ $(-0.27)$ $[-0.25]$ & 35.4 & 1.13 \\
+\midrule
+\multicolumn{7}{l}{\textit{60-Month Rolling $\beta_{i,\text{claims}}$ Quintile Sort (55 Portfolios, $T=657$):} Q1 (Crash-Exposed, $\bar{\beta}=-1.52$): $8.26\%$ p.a.; Q5 (Hedge, $\bar{\beta}=+1.39$): $8.03\%$ p.a.; Q1$-$Q5 $= +0.24\%$ $(t_{\text{NW}}=0.16)$.} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.4em}
+\begin{minipage}{\textwidth}
+\footnotesize \textit{Notes:} This table reports two-pass Fama-MacBeth (1973) cross-sectional regressions over 1967M03--2026M09. \textbf{Sign convention:} $\varepsilon^{\text{claims}}_t$ is the standardized AR(1) innovation ($\hat{\rho}=0.963$) of $\ln(\text{Initial Claims Ratio}_t)$ and $\varepsilon^{\text{perm}}_t$ is the standardized AR(1) innovation ($\hat{\rho}=0.993$) of $\ln(\text{Perm.\ Job-Loss Ratio}_t)$ (1994M02--2026M09). Because $\varepsilon^{\text{Labor}}_t > 0$ denotes an unexpected surge in job-loss risk (an adverse macroeconomic state where marginal utility spikes), portfolios with more negative return betas ($\beta_{i,\text{Labor}} < 0$) suffer losses during labor market disasters and theoretically command higher average excess returns, implying a \textbf{negative} cross-sectional price of risk ($\lambda_{\text{Labor}} < 0$). Fama-MacBeth Newey-West HAC $t$-statistics (3 lags) appear in parentheses $(t_{\text{NW}})$, and exact Shanken (1992) errors-in-variables (EIV) corrected $t$-statistics appear in brackets $[t_{\text{Shanken}}]$, with Shanken adjustment factor $c = \hat{\lambda}_f'\Sigma_f^{-1}\hat{\lambda}_f$. Column (6) excludes the March--May 2020 COVID-19 UI claims lockdowns. $^{***}$, $^{**}$, and $^{*}$ indicate significance at 1\%, 5\%, and 10\% using Shanken EIV-corrected $p$-values.
+\end{minipage}
+\end{table}
