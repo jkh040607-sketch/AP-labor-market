@@ -1,0 +1,498 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{tikz}
+
+% Custom Finance Seminar Color Palette (Deep Navy & Crimson)
+\definecolor{NavyDark}{RGB}{15, 42, 74}
+\definecolor{NavyMid}{RGB}{32, 74, 122}
+\definecolor{CrimsonAccent}{RGB}{163, 31, 52}
+\definecolor{SlateBg}{RGB}{244, 246, 249}
+\definecolor{TealOk}{RGB}{17, 112, 88}
+
+\setbeamercolor{palette primary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette secondary}{bg=NavyMid,fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette quaternary}{bg=CrimsonAccent,fg=white}
+\setbeamercolor{structure}{fg=NavyDark}
+\setbeamercolor{frametitle}{bg=NavyDark,fg=white}
+\setbeamercolor{title}{bg=NavyDark,fg=white}
+\setbeamercolor{block title}{bg=NavyDark,fg=white}
+\setbeamercolor{block body}{bg=SlateBg,fg=black}
+\setbeamercolor{block title alerted}{bg=CrimsonAccent,fg=white}
+\setbeamercolor{block body alerted}{bg=CrimsonAccent!7,fg=black}
+\setbeamercolor{block title example}{bg=TealOk,fg=white}
+\setbeamercolor{block body example}{bg=TealOk!7,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+\title[Labor Event Risk \& The Scarring Channel]{\textbf{Not All Job Losses Fall Off the Ladder:}\\
+Human-Capital Scarring, Cross-Sectional Vulnerability, and Social Insurance in Labor-Based Asset Pricing}
+\subtitle{Summary, Pure-Python Replication, and 1967--2026 Extensions of Schmidt (2025, \textit{JFE})}
+\author[Ji, Liu, \& Lan]{\textbf{Kaihong Ji} \quad $\cdot$ \quad \textbf{Jiake Liu} \quad $\cdot$ \quad \textbf{Ze Lan}}
+\institute[Empirical Asset Pricing]{Empirical Asset Pricing Course Presentation\\[3pt]
+\texttt{https://github.com/jkh040607-sketch/AP-labor-market}}
+\date{December 2026}
+
+\begin{document}
+
+% =========================================================================
+% SLIDE 1: TITLE
+% =========================================================================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% =========================================================================
+% SLIDE 2: EXECUTIVE ROADMAP & OUR UNIFIED STORY
+% =========================================================================
+\begin{frame}{Executive Roadmap: From Replication to One Unified Story}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{1. Summary \& Baseline}
+                \textbf{Schmidt (2025, \textit{JFE}):}
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item SSA administrative earnings show \textbf{countercyclical left-skewness}, not variance.
+                    \item Epstein--Zin + Incomplete Markets $\Rightarrow$ labor disaster wedge in SDF.
+                    \item Initial UI claims predict market returns (1967--2012).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{exampleblock}{2. Pure-Python Replication}
+                \textbf{100$\times$ Faster, 0-Byte Diff:}
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item Full MATLAB + Stata kit ported to \textbf{Python + Numba}.
+                    \item Runtime: \textbf{92 min} (42 CPUs) $\to$ \textbf{53 seconds} on one Mac.
+                    \item \textbf{14/14} author reference \texttt{.tex} tables matched \textbf{byte-for-byte}.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{alertblock}{3. Our Extension Story}
+                \textbf{The Scarring Channel:}
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item \textbf{Puzzle:} Raw UI claims fail in 2013--2026 ($+27.3\sigma$ COVID spike \& secular drift).
+                    \item \textbf{Mechanism:} Only \emph{countercyclical, permanent scarring} prices assets---not insured furloughs!
+                    \item Validated in \textbf{Time-Series OOS}, \textbf{Cross Section}, and \textbf{GE Model}.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.4em}
+    \centering
+    \footnotesize \textbf{3-Presenter Division:} \quad Part I (Kaihong Ji): Theory \& Replication (Slides 3--5) \quad $|$ \quad Part II (Jiake Liu): Puzzle \& OOS Scarring (Slides 6--10) \quad $|$ \quad Part III (Ze Lan): Cross Section \& GE Closure (Slides 11--15)
+\end{frame}
+
+% =========================================================================
+% SLIDE 3: HIGH-LEVEL SUMMARY — STYLIZED FACTS & SDF MECHANISM
+% =========================================================================
+\begin{frame}{High-Level Summary: ``Climbing and Falling Off the Ladder''}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Micro Stylized Facts (Guvenen et al., 2014)}
+                \footnotesize
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item Cross-sectional \emph{variance} of log earnings growth is nearly \textbf{acyclical}.
+                    \item \textbf{Climbing in Booms:} Upper tail ($P_{90}-P_{50}$) widens via job-to-job wage gains.
+                    \item \textbf{Falling in Recessions:} Lower tail ($P_{50}-P_{10}$) widens sharply via persistent $15\%\text{--}40\%$ displacement scarring.
+                \end{itemize}
+            \end{block}
+            \vspace{0.15em}
+            \begin{alertblock}{Asset Pricing Implications}
+                \footnotesize
+                \begin{itemize}\setlength{\itemsep}{2pt}
+                    \item \textbf{High Equity Premium ($6.62\%$):} Disaster intensity $\lambda(x_{t+1})$ spikes when stocks crash.
+                    \item \textbf{Low \& Volatile $R_f$ ($0.77\%$):} Precautionary savings resolve risk-free rate puzzle.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.50\textwidth}
+            \begin{block}{Incomplete-Markets Epstein--Zin SDF}
+                \footnotesize
+                Individual consumption faces Poisson jumps $J_{i,t+1} \sim \text{Poisson}(\lambda_0 + \lambda_1 x_{t+1})$ ($\lambda_1 < 0$) of size $\xi \sim \mathcal{N}(\mu_b, \sigma_b^2)$ ($\mu_b < 0$):
+                \vspace{0.25em}
+
+                \centering
+                \resizebox{0.98\linewidth}{!}{$\displaystyle
+                    m_{t+1} = \theta\ln\delta - \frac{\theta}{\psi}\Delta c_{t+1} + (\theta-1)r_{w,t+1} + \underbrace{(\lambda_0 + \lambda_1 x_{t+1})\,\kappa_b(\mu_b,\sigma_b)}_{\text{\textcolor{CrimsonAccent}{Labor Disaster Wedge $\mathcal{W}(x_{t+1})$}}}
+                $}
+                \vspace{0.25em}
+
+                \raggedright
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item Autarkic homotheticity (Constantinides \& Duffie, 1996) yields exact analytical aggregation.
+                    \item $\kappa_b(\mu_b, \sigma_b) > 0$ is convex in disaster drop $|\mu_b|$.
+                    \item \textbf{Key Formula:} Conditional SDF variance scales with \textbf{$|\lambda_1| \times \kappa_b(\mu_b, \sigma_b)$}!
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 4: REPLICATION — PURE-PYTHON ARCHITECTURE & EARNINGS FIT
+% =========================================================================
+\begin{frame}{Pure-Python Replication: 100$\times$ Speedup \& Tail-Risk Fit}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[width=0.98\textwidth]{../python_replication/Results/figure1panelA.pdf}\\[2pt]
+            {\scriptsize \textbf{Replicated Fig.\ 1A:} 3PRF \& Combo Skewness Indices ($R^2 = 67.8\%\text{--}74.8\%$)}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \includegraphics[width=0.98\textwidth]{../python_replication/Results/figure4.pdf}\\[2pt]
+            {\scriptsize \textbf{Replicated Fig.\ 4:} Chirp-$Z$ Fourier Density ($10{,}000$ Sims/Regime)}
+        \end{column}
+    \end{columns}
+    \vspace{0.35em}
+    \begin{exampleblock}{Computational Verification Summary (\texttt{python\_replication/run\_all.py})}
+        \footnotesize
+        \textbf{MIDAS/3PRF} ($3.6\text{s}$) $\to$ \textbf{Exact Stata Newey--West HAC} ($0.5\text{s}$) $\to$ \textbf{Chirp-$Z$ Fourier} ($27.2\text{s}$) $\to$ \textbf{4D Smolyak + 2D Chebyshev VC/WC Solver \& $400{,}000$ Numba Sims} ($20.6\text{s}$). \textbf{Result:} $53.2\text{s}$ total; \textbf{0-byte \texttt{diff}} across all 14 reference tables; VC--WC error $< 2\times 10^{-10}$.
+    \end{exampleblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 5: REPLICATION — STRUCTURAL PRICING & EMPIRICAL PREDICTABILITY
+% =========================================================================
+\begin{frame}{Pure-Python Replication: Structural Pricing \& Return Predictability}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.53\textwidth}
+            \footnotesize
+            \textbf{Replicated Table 4: Asset Pricing Decomposition ($50{,}000$ Sims)}
+            \vspace{0.2em}
+
+            \resizebox{0.99\linewidth}{!}{%
+            \begin{tabular}{l r c rrrr}
+                \toprule
+                Moment & Data & Mkts & Base & NoCov & LowCF & IID $\Delta c$ \\
+                \midrule
+                $\mathbb{E}[R_m-R_f]$ (\%) & 7.09 & \textbf{Inc} & \textbf{6.62} & 5.55 & 6.21 & \textbf{\textcolor{CrimsonAccent}{5.47}} \\
+                 &  & RA & 3.37 & 3.10 & 1.32 & \textcolor{CrimsonAccent}{0.53} \\
+                $\sigma(R_m)$ (\%) & 20.28 & Inc & 23.55 & 19.72 & 23.99 & 23.69 \\
+                $\mathbb{E}[R_f]$ (\%) & 0.57 & \textbf{Inc} & \textbf{0.77} & 0.77 & 0.81 & 0.86 \\
+                 &  & RA & 2.12 & 2.12 & 3.78 & 3.78 \\
+                $\sigma(R_f)$ (\%) & 2.86 & \textbf{Inc} & \textbf{3.31} & 3.30 & 3.15 & 3.08 \\
+                 &  & RA & 0.27 & 0.27 & 0.07 & 0.00 \\
+                $\mathbb{E}[pd]$ (log) & 3.36 & \textbf{Inc} & \textbf{3.29} & 3.36 & 3.41 & 3.62 \\
+                \bottomrule
+            \end{tabular}%
+            }
+            \vspace{0.3em}
+
+            \textbf{Replicated Table 5 (1967--2012, $N=552$, 0-Byte Diff):}
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \texttt{initial\_claims\_ratio} $\to$ Market Excess Return:\\
+                1Q $R^2 = \mathbf{2.40\%}$ ($t=2.42$); 1Y $R^2 = \mathbf{6.37\%}$ ($t=2.44$).
+                \item Predicts \texttt{DMF} Factor: 1Y $R^2 = \mathbf{12.45\%}$ ($t=3.83$).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{../python_replication/Results/figure2.pdf}\\[2pt]
+            {\scriptsize \textbf{Replicated Fig.\ 2:} Initial Claims, Skewness \& Employment Volatility Co-Move Tightly (1965--2012)}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 6: ACT I OF OUR EXTENSION STORY — THE POST-2012 PARADOX
+% =========================================================================
+\begin{frame}{Our Extension Story (Act I): The Post-2012 Raw-Claims Paradox}
+    \begin{alertblock}{Hidden Opportunity: 14 Years of True Post-Sample Data (2013:01--2026:09)}
+        Although published in 2025, Schmidt's Table 5 sample ends in \textbf{December 2012} ($N=552$). Reconstructing his exact formula $\text{ClaimsRatio}_t = 12 \times \text{IC4WSA}_{t,\text{EoP}} / (\text{CE16OV}_{t-1}\times 1000)$ from FRED through \textbf{2026:09} ($N=716$, $+164$ months; overlap $\rho = \mathbf{0.999960}$) reveals \textbf{three anomalies} for raw UI claims:
+    \end{alertblock}
+    \vspace{0.2em}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{1. Pre-COVID Attenuation}
+                \footnotesize
+                Extending 1967--2012 to \textbf{1967--2019} causes 1-year $R^2$ of raw claims to drop from \textbf{$6.36\%$} ($t=2.44$) to \textbf{$2.19\%$} ($t=1.53$, insig.).\\
+                \emph{Why?} 50-year downward drift in baseline UI filing ($4.3\% \to 1.6\%$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{2. $+27.3\sigma$ COVID Leverage}
+                \footnotesize
+                In \textbf{April 2020}, raw claims hit \textbf{$36.02\%$} ($4.5\times$ 1982 record $7.96\%$).\\
+                Single-month hat leverage \textbf{$h_{\text{Apr\,2020}} = 0.379$} ($134\times$ mean); Mar--May 2020 = \textbf{$52.4\%$} of 60-yr variance!
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{3. Portfolio Utility Failure}
+                \footnotesize
+                Trading recursively out-of-sample on raw UI claims over \textbf{2013--2026} yields \textbf{$\Delta\text{CER}_{\gamma=3} = -259$ bps/yr}: secularly low claims sit out bull markets!
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.35em}
+    \centering
+    \textbf{\textcolor{CrimsonAccent}{Research Question:}} \emph{Did labor-based asset pricing die after 2012---or do administrative UI inflows conflate permanent human-capital scarring with secular drift and insured temporary furloughs?}
+\end{frame}
+
+% =========================================================================
+% SLIDE 7: ACT II — UNIFIED THEORETICAL HYPOTHESES (THE SCARRING CHANNEL)
+% =========================================================================
+\begin{frame}{Act II: Deriving the ``Scarring Channel'' from the SDF Wedge}
+    \centering
+    {\large $\mathcal{W}(x_{t+1}) \;=\; \big(\underbrace{\lambda_0}_{\text{Acyclical Filing Drift}} + \underbrace{\lambda_1 x_{t+1}}_{\text{Countercyclical Arrival}}\big) \times \underbrace{\kappa_b(\mu_b, \sigma_b)}_{\text{Uninsured Permanent Scarring}}$}
+    \vspace{0.5em}
+
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Hypothesis 1 (Time Series / OOS)}
+                \textbf{Scarring vs.\ Furloughs:}
+                \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+                    \item Purging slow drift in $\lambda_0$ via backward-looking cyclical detrending restores OOS predictability ($R^2_{OS} > 0$).
+                    \item \textbf{CPS Permanent Job Losers} ($|\mu_b|\gg 0$) \& freezes in \textbf{JOLTS Quits}---not temporary furloughs---govern 1--2 yr risk premia \& utility gains.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Hypothesis 2 (Cross Section)}
+                \textbf{Cash-Flow Vulnerability:}
+                \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+                    \item Firms fragile to domestic household income disasters---\textbf{Small-Value, High-Beta, Consumer Durables}---must show far higher predictive $R^2$ than \textbf{Big-Growth \& Utilities}.
+                    \item Claims shocks must carry a negative risk price ($\lambda_{\text{claims}} < 0$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Hypothesis 3 (GE Model Closure)}
+                \textbf{Policy \& AI Counterfactuals:}
+                \begin{itemize}\setlength{\itemsep}{3pt}\footnotesize
+                    \item \textbf{CARES UI Buffering} ($|\mu_b| \downarrow$) compresses equity premia, explaining 2020 decoupling.
+                    \item \textbf{Acyclical $\lambda_0$ shifts} move only $R_f$, leaving $\mathbb{E}[R_m-R_f]$ flat.
+                    \item \textbf{Countercyclical AI Layoffs} ($|\lambda_1| \uparrow$) amplify $\mathbb{E}[R_m-R_f]$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 8: TESTING H1 — DISAGGREGATING SCARRING VS. FURLOUGHS
+% =========================================================================
+\begin{frame}{Testing H1a: Stationarity \& ``Falling vs.\ Climbing'' Horse Races}
+    \centering
+    \resizebox{0.99\textwidth}{!}{%
+    \begin{tabular}{l ccc ccc ccc}
+        \toprule
+         & \multicolumn{3}{c}{1-Quarter ($h=3$)} & \multicolumn{3}{c}{1-Year ($h=12$)} & \multicolumn{3}{c}{2-Year ($h=24$)} \\
+        \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+        Predictor / Specification & $\hat{\beta}$ & $(t_{\text{NW}})$ & $R^2$(\%) & $\hat{\beta}$ & $(t_{\text{NW}})$ & $R^2$(\%) & $\hat{\beta}$ & $(t_{\text{NW}})$ & $R^2$(\%) \\
+        \midrule
+        \multicolumn{10}{l}{\textbf{Panel A: Resolving Drift \& COVID Leverage (1967--2026)}} \\
+        Raw Claims (Orig.\ 1967--2012) & $5.07^{**}$ & (2.42) & 2.42 & $4.31^{**}$ & (2.44) & \textbf{6.36} & $2.63$ & (1.60) & 5.07 \\
+        Raw Claims (Pre-COVID 1967--2019) & $3.12$ & (1.64) & 1.07 & $2.36$ & (1.53) & \textcolor{CrimsonAccent}{2.19} & $0.73$ & (0.52) & 0.55 \\
+        Winsorized Claims (1967--2026, $h_{\text{Apr20}}=0.017$) & $3.98^{**}$ & (2.27) & 1.65 & $2.56^{*}$ & (1.74) & 2.52 & $0.26$ & (0.22) & 0.20 \\
+        \textbf{Cyclical Log Claims (36m Detrended, 1967--2026)} & $\mathbf{4.90^{***}}$ & \textbf{(3.14)} & \textbf{2.41} & $\mathbf{3.41^{***}}$ & \textbf{(2.80)} & \textbf{\textcolor{TealOk}{4.31}} & $0.45$ & (0.50) & 0.30 \\
+        \midrule
+        \multicolumn{10}{l}{\textbf{Panel B: Bivariate Mechanism Horse Races (Permanent Scarring vs.\ Furloughs \& Quits)}} \\
+        \emph{Horse Race (1994--2026):} \textbf{Permanent Job Losers} & $3.09$ & (1.37) & 3.42 & $\mathbf{3.02^{*}}$ & \textbf{(1.83)} & \textbf{6.27} & $\mathbf{3.43^{*}}$ & \textbf{(1.76)} & \textbf{\textcolor{TealOk}{7.84}} \\
+        \quad $+$ Cyclical Log Claims & $\mathbf{3.94^{*}}$ & \textbf{(1.72)} &  & $2.13$ & (0.94) &  & $-0.78$ & (-0.53) &  \\
+        \emph{Horse Race (2001--2026):} JOLTS Layoff Rate & $3.29^{*}$ & (1.78) & 3.25 & $1.77$ & (1.26) & \textbf{9.58} & $0.30$ & (0.28) & \textbf{8.98} \\
+        \quad $+$ \textbf{JOLTS Voluntary Quit Rate (``Climbing'')} & $-3.40$ & (-1.40) &  & $\mathbf{-4.24^{***}}$ & \textbf{(-2.66)} &  & $\mathbf{-3.14^{**}}$ & \textbf{(-2.00)} &  \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{0.25em}
+    \begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
+        \item \textbf{Clean Horizon Separation:} Cyclical UI claims capture 1-quarter liquidity rebounds, whereas \textbf{CPS Permanent Job Losers} and freezes in \textbf{JOLTS Voluntary Quits} completely govern 1- to 2-year equity risk premia!
+    \end{itemize}
+\end{frame}
+
+% =========================================================================
+% SLIDE 9: VISUALIZING PANDEMIC DIVERGENCE & REAL-TIME OOS PERFORMANCE
+% =========================================================================
+\begin{frame}{Pandemic Furlough Divergence \& Real-Time OOS Forecast Gains}
+    \centering
+    \includegraphics[height=0.81\textheight,width=0.98\textwidth,keepaspectratio]{../extensions/results/fig_ext1_covid_and_oos.pdf}
+\end{frame}
+
+% =========================================================================
+% SLIDE 10: TESTING H1b — OUT-OF-SAMPLE R2 & PORTFOLIO ALLOCATION
+% =========================================================================
+\begin{frame}{Testing H1b: Pure Post-Schmidt OOS (2013--2026) Crushes Welch--Goyal}
+    \footnotesize
+    \centering
+    \textbf{Strictly Recursive Expanding-Window OOS Forecasts \& Mean--Variance Allocation ($w_t \in [0, 1.5]$)}
+    \vspace{0.25em}
+    \begin{tabular}{l rr rr rrr}
+        \toprule
+         & \multicolumn{2}{c}{Unconstrained OLS} & \multicolumn{2}{c}{Campbell--Thompson} & \multicolumn{3}{c}{Portfolio Utility (2013--2025)} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+        Predictor (Post-Schmidt Window) & $R^2_{OS}$ (\%) & $p$-val & $R^{2,\text{CT}}_{OS}$ (\%) & $p$-val & $\Delta\text{CER}_{\gamma=3}$ & $\Delta\text{CER}_{\gamma=5}$ & Sharpe \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Monthly Post-Schmidt Common Window (2013:01--2025:12, $N=156$; Benchmark Sharpe $= 0.77$)}} \\
+        \textbf{Cyclical Log Claims (36m Detrended)} & $\mathbf{+4.27^{**}}$ & \textbf{0.023} & $\mathbf{+4.72^{**}}$ & \textbf{0.014} & \textbf{\textcolor{TealOk}{+169 bps}} & \textbf{\textcolor{TealOk}{+227 bps}} & \textbf{0.89} \\
+        \textbf{Permanent Job Losers Ratio (CPS)} & $+0.77$ & 0.102 & $+0.77$ & 0.102 & \textbf{\textcolor{TealOk}{+189 bps}} & \textbf{\textcolor{TealOk}{+115 bps}} & \textbf{\textcolor{TealOk}{0.95}} \\
+        Temporary-Job Loss Ratio (CPS) & $-0.43$ & 0.431 & $-0.40$ & 0.423 & \textcolor{CrimsonAccent}{-61 bps} & -25 bps & 0.86 \\
+        Raw Initial Claims Ratio (Un-detrended) & $+1.39^{*}$ & 0.057 & $+1.68^{*}$ & 0.053 & \textcolor{CrimsonAccent}{-259 bps} & -71 bps & 0.73 \\
+        Dividend Yield (\texttt{gw\_dy}) & $-1.20$ & 0.926 & $-1.20$ & 0.926 & -170 bps & -100 bps & 0.75 \\
+        Term Spread (\texttt{gw\_tms}) & $-1.61$ & 0.811 & $-1.53$ & 0.800 & -160 bps & -76 bps & 0.76 \\
+        EW Welch--Goyal Combination (12 Preds.) & $-0.45$ & 0.746 & $-0.33$ & 0.718 & -49 bps & -30 bps & 0.74 \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Quarterly Post-Schmidt Window (2013:Q1--2025:Q4, $N=52$; Benchmark Sharpe $= 0.66$)}} \\
+        \textbf{Cyclical Log Claims (Quarterly)} & $\mathbf{+12.74^{**}}$ & \textbf{0.038} & $\mathbf{+13.69^{**}}$ & \textbf{0.042} & \textbf{+117 bps} & +45 bps & \textbf{0.70} \\
+        \textbf{Permanent Job Losers (Quarterly)} & $\mathbf{+2.57^{*}}$ & \textbf{0.086} & $\mathbf{+2.57^{*}}$ & \textbf{0.086} & \textbf{\textcolor{TealOk}{+182 bps}} & +94 bps & \textbf{\textcolor{TealOk}{0.80}} \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25em}
+    \begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
+        \item Extending labor series through \textbf{2026:09} ($N=165$) confirms identical gains: Cyclical Log Claims $R^{2,\text{CT}}_{OS} = \mathbf{+4.40\%}$ ($p=0.014$); Permanent Job Losers $\Delta\text{CER}_{\gamma=3} = \mathbf{+173}$ bps/yr, Sharpe $= \mathbf{0.94}$.
+    \end{itemize}
+\end{frame}
+
+% =========================================================================
+% SLIDE 11: TESTING H2a — CROSS-SECTIONAL PREDICTABILITY
+% =========================================================================
+\begin{frame}{Testing H2a: Dramatic Cross-Sectional Cash-Flow Vulnerability}
+    \begin{columns}[c,onlytextwidth]
+        \begin{column}{0.55\textwidth}
+            \footnotesize
+            \textbf{1-Year Predictive Regressions on Labor Event Risk (1967--2026)}
+            \vspace{0.2em}
+
+            \resizebox{0.99\linewidth}{!}{%
+            \begin{tabular}{l rr rr}
+                \toprule
+                 & \multicolumn{2}{c}{Raw Claims} & \multicolumn{2}{c}{Log Claims} \\
+                \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+                Portfolio / Long-Short Spread & $\beta_{12}\;(t_{\text{NW}})$ & $R^2$(\%) & $\beta_{12}\;(t_{\text{NW}})$ & $R^2$(\%) \\
+                \midrule
+                Aggregate Market ($\text{MKT}-R_f$) & $+3.17^{***}$ (3.28) & 3.65 & $+1.93$ (1.28) & 1.31 \\
+                \midrule
+                \textbf{Small-Value ($S_1/B_5$)} & $\mathbf{+10.39^{***}}$ \textbf{(5.40)} & \textbf{\textcolor{CrimsonAccent}{17.97}} & $\mathbf{+9.90^{***}}$ \textbf{(4.44)} & \textbf{15.66} \\
+                Big-Growth ($S_5/B_1$) & $+1.52$ (1.12) & \textcolor{TealOk}{0.72} & $-0.42$ (-0.24) & 0.05 \\
+                \textbf{$S_1/B_5 - S_5/B_1$ Spread} & $\mathbf{+8.91^{***}}$ \textbf{(3.65)} & \textbf{16.74} & $\mathbf{+10.39^{***}}$ \textbf{(6.62)} & \textbf{\textcolor{CrimsonAccent}{21.83}} \\
+                Size Factor (\texttt{SMB}) & $+3.46^{***}$ (3.08) & 10.02 & $+3.83^{***}$ (5.42) & 11.79 \\
+                Value Factor (\texttt{HML}, 24m) & $+3.17^{***}$ (2.86) & 11.98 & $+3.65^{***}$ (2.95) & 7.72 \\
+                \midrule
+                High-minus-Low Beta (\texttt{Hi10$-$Lo10}) & $+5.39^{***}$ (3.60) & 4.27 & $+3.70$ (1.56) & 1.93 \\
+                \textbf{Cyclical $-$ Defensive Ind.} & $\mathbf{+4.92^{***}}$ \textbf{(5.49)} & \textbf{\textcolor{CrimsonAccent}{11.75}} & $+3.35^{**}$ (2.11) & 5.25 \\
+                \bottomrule
+            \end{tabular}%
+            }
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{block}{Economic Intuition (H2 Confirmed)}
+                \footnotesize
+                \begin{itemize}\setlength{\itemsep}{4pt}
+                    \item Predictability is \textbf{25$\times$ larger} for distressed Small-Value ($17.97\%$) than insulated Big-Growth ($0.72\%$).
+                    \item When job-loss fear spikes, households defer big-ticket discretionary spending first:
+                    \begin{itemize}\scriptsize
+                        \item \textbf{Autos:} $R^2 = 11.3\%$ ($t=4.99$)
+                        \item \textbf{Apparel:} $R^2 = 10.8\%$ ($19.3\%$ on Perm.\ Loss!)
+                        \item \textbf{Durables:} $R^2 = 9.8\%$ ($t=5.34$)
+                        \item \textbf{Utilities / Staples:} $R^2 = 0.2\%\text{--}1.5\%$
+                    \end{itemize}
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 12: TESTING H2b — FAMA-MACBETH CROSS-SECTIONAL PRICING
+% =========================================================================
+\begin{frame}{Testing H2b: Fama--MacBeth Pricing \& The LNS (2010) Diagnostic}
+    \centering
+    \includegraphics[height=0.56\textheight,width=0.98\textwidth,keepaspectratio]{../extensions/results/fig_ext2_cross_section.pdf}
+    \vspace{0.1em}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.51\textwidth}
+            \scriptsize
+            \textbf{25 Size $\times$ B/M Cross Section (1967--2026):}
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item CAPM alone: $R^2 = \mathbf{9.6\%}$, MAE $= 1.64\%$/yr.
+                \item \textbf{CAPM + Claims Shock ($\varepsilon^{\text{claims}}_t$):} $\lambda_{\text{claims}} = \mathbf{-0.571^{**}}$ (\textbf{Shanken $t = -2.47$}), jumping \textbf{$R^2 \to 50.2\%$}, MAE $\to 1.13\%$!
+                \item Survives FF3 ($t_{\text{SH}}=-1.99, R^2=63.3\%$) \& FF5 ($t_{\text{SH}}=-1.79$).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \scriptsize
+            \textbf{Lewellen--Nagel--Shanken (2010) Discipline:}
+            \begin{itemize}\setlength{\itemsep}{1pt}
+                \item \textbf{42 Ports (25 SzBM + 17 Ind):} $\lambda_{\text{claims}}=-0.299^{*}$ ($t_{\text{SH}}=-1.77$), $R^2: 0.2\% \to \mathbf{17.3\%}$.
+                \item \textbf{55 Ports (+ 30 Granular Ind):} Attenuates ($t_{\text{SH}}=-0.89$) due to sector EIV noise (even all 5 traded FF5 factors have $|t_{\text{SH}}|\le 1.49$).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 13: TESTING H3 — GENERAL-EQUILIBRIUM COUNTERFACTUALS
+% =========================================================================
+\begin{frame}{Testing H3: General-Equilibrium Closure ($50{,}000$ Sims/Economy)}
+    \centering
+    \resizebox{0.99\textwidth}{!}{%
+    \begin{tabular}{l rrrrrr}
+        \toprule
+        Structural Economy ($\gamma=11, \psi=2$, VC \& WC Euler $< 5\times 10^{-11}$) & $\mathbb{E}[R_m-R_f]$ & $\sigma(R_m)$ & Sharpe & $\mathbb{E}[R_f]$ & $\sigma(R_f)$ & $R^2_{1\text{yr}}$ \\
+        \midrule
+        1. U.S.\ Data Benchmark (1967--2012) & \textbf{7.09\%} & 20.28\% & 0.35 & 0.57\% & 2.86\% & 3.12\% \\
+        2. \textbf{Baseline Incomplete Markets} ($\mu_b=-0.18, \lambda_1=-0.0026$) & \textbf{6.62\%} & 23.55\% & 0.28 & \textbf{0.77\%} & \textbf{3.31\%} & 1.88\% \\
+        3. Representative Agent ($\lambda_0=0, \lambda_1=0$) & 3.35\% & 26.12\% & 0.13 & 2.12\% & 0.27\% & 1.16\% \\
+        \midrule
+        \multicolumn{7}{l}{\textbf{Group A: CARES-Style Fiscal Tail-Risk Buffering (Why 2020 Furloughs Decoupled)}} \\
+        4. \textbf{Strong UI Tail Insurance ($50\%$ Loss Replacement, $\mu_b=-0.09$)} & \textbf{\textcolor{TealOk}{3.55\%}} & 25.47\% & 0.14 & 10.72\% & 0.48\% & 1.18\% \\
+        5. Moderate UI Buffering ($33\%$ Mean Replacement, $\mu_b=-0.12$) & \textbf{4.92\%} & 24.75\% & 0.20 & 6.92\% & 1.58\% & 1.35\% \\
+        6. Weak Safety Net / Severe Scarring ($\mu_b=-0.20$) & \textbf{\textcolor{CrimsonAccent}{7.36\%}} & 22.98\% & 0.32 & $-$2.54\% & 4.19\% & 2.35\% \\
+        \midrule
+        \multicolumn{7}{l}{\textbf{Group B: Acyclical Drift ($\lambda_0$) vs.\ Countercyclical AI/White-Collar Displacement ($\lambda_1$)}} \\
+        7. Acyclical Labor Disasters ($\lambda_0=0.0065, \lambda_1=0$) & \textbf{\textcolor{TealOk}{2.91\%}} & 25.88\% & 0.11 & 1.62\% & \textbf{0.26\%} & 1.13\% \\
+        8. \textbf{High Acyclical Turnover ($+30\%\;\lambda_0$, same $\lambda_1$)} & \textbf{6.72\%} & 24.01\% & 0.28 & $-$2.16\% & 3.21\% & 1.96\% \\
+        9. \textbf{Amplified Countercyclical Displacement ($1.5\times |\lambda_1|$)} & \textbf{\textcolor{CrimsonAccent}{7.80\%}} & 22.08\% & \textbf{0.35} & \textbf{0.48\%} & \textbf{4.89\%} & \textbf{2.55\%} \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{0.25em}
+    \begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
+        \item \textbf{Three Exact Closures:} (i) $50\%$ UI buffering cuts $\mathbb{E}[R_m-R_f]$ by \textbf{$-307$ bps} ($6.62\%\to 3.55\%$); (ii) $+30\%\;\lambda_0$ moves $\mathbb{E}[R_m-R_f]$ by just \textbf{$+10$ bps} (only shifts $R_f$!); (iii) $1.5\times |\lambda_1|$ boosts $\mathbb{E}[R_m-R_f]$ by \textbf{$+118$ bps to $7.80\%$} (Sharpe $= 0.35$).
+    \end{itemize}
+\end{frame}
+
+% =========================================================================
+% SLIDE 14: VISUALIZING GE COMPARATIVE STATICS & TRANSVERSALITY LIMIT
+% =========================================================================
+\begin{frame}{General-Equilibrium Comparative Statics \& Transversality Boundary}
+    \centering
+    \includegraphics[width=0.95\textwidth]{../extensions/results/fig_ext4_safety_net_vs_ai.pdf}
+    \vspace{0.15em}
+    \begin{block}{Theoretical Bonus: Exact Finite-Valuation Boundary ($|\mu_b|^* \approx 0.207$ at $\delta=0.9745$)}
+        \footnotesize
+        Beyond $|\mu_b| > 0.207$, precautionary bond demand drives $\mathbb{E}[R_f] < -4.5\%$ so total discount rates $\mathbb{E}[R_f]+\mathbb{E}[R_m-R_f]$ fall below risk-adjusted dividend growth ($g_d^* \approx 4.15\%$/yr), causing $P/D \to \infty$ even while consumption-wealth recursions converge!
+    \end{block}
+\end{frame}
+
+% =========================================================================
+% SLIDE 15: CONCLUSION & TAKEAWAYS
+% =========================================================================
+\begin{frame}{Conclusion: One Self-Consistent Macro-Finance Story}
+    \begin{block}{Core Message: \emph{``Not All Job Losses Fall Off the Ladder''}}
+        Asset markets do \textbf{not} price administrative UI paperwork or fiscally insured temporary furloughs---they price \textbf{countercyclical, permanently uninsurable human-capital scarring}.
+    \end{block}
+    \vspace{0.2em}
+    \begin{enumerate}\setlength{\itemsep}{5pt}
+        \item \textbf{Exact \& Fast Open-Science Replication:} Pure-Python + Numba pipeline replicates all 17 tables \& 11 figures of Schmidt (2025) in \textbf{53 seconds} ($100\times$ speedup, \textbf{0-byte diff} on all 14 reference tables).
+        \item \textbf{Resolving the Post-2012 Paradox (1967--2026):} Removing secular UI filing drift ($\lambda_0$) via backward-looking cyclical detrending---or isolating \textbf{CPS Permanent Job Losers} and \textbf{JOLTS Voluntary Quits}---beats all 12 Welch--Goyal predictors out-of-sample over 2013--2026 ($R^{2,\text{CT}}_{OS}=+4.72\%$ monthly, $+13.69\%$ quarterly; $\Delta\text{CER}$ up to $+189\text{--}227$ bps/yr, Sharpe $0.95$).
+        \item \textbf{Cross-Sectional Cash-Flow Vulnerability:} Predictability is $25\times$ stronger in distressed Small-Value ($17.97\%$) and Durables ($9.8\%\text{--}11.3\%$) than Big-Growth ($0.72\%$) and Staples/Utilities, and prices the 25 Size $\times$ B/M cross section ($R^2: 9.6\% \to 50.2\%$, Shanken $t = -2.47$).
+        \item \textbf{General-Equilibrium Policy \& AI Implications:} Fiscal UI tail insurance compresses equity risk premia ($-307$ bps), whereas countercyclical AI/white-collar displacement ($1.5\times |\lambda_1|$) raises equity risk premia to $7.80\%$.
+    \end{enumerate}
+\end{frame}
+
+\end{document}

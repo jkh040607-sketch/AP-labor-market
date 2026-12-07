@@ -1,15 +1,18 @@
-# Asset Pricing & Labor Market Event Risk (Course Paper Project)
+# Asset Pricing & Labor Market Event Risk (Course Paper & Presentation)
 
-Pure-Python replication, post-2012 empirical extensions (`1967–2026`), cross-sectional equity pricing tests, structural general-equilibrium counterfactuals, and compiled English Course Paper based on:
+**Authors:** Kaihong Ji (季楷泓), Jiake Liu (刘佳科), and Ze Lan (蓝泽)
+
+Pure-Python replication, unified *Scarring Channel* empirical extensions (`1967–2026`), cross-sectional equity pricing tests, structural general-equilibrium counterfactuals, compiled English Course Paper, and Presentation Slides based on:
 > **Schmidt, L. D. W. (2025).** *Climbing and falling off the ladder: Asset pricing implications of labor market event risk.* **Journal of Financial Economics**, 172, 104131.
 
 ---
 
 ## Repository Structure
 
-- [`course_paper/`](./course_paper/) — **Final 16-Page English Course Paper (LaTeX + Compiled PDF)**
-  - [`course_paper/Schmidt2025_Course_Paper.pdf`](./course_paper/Schmidt2025_Course_Paper.pdf) — Compiled publication-grade PDF covering High-Level Summary, Replication, and Extensions I–III.
-  - [`course_paper/Schmidt2025_Course_Paper.tex`](./course_paper/Schmidt2025_Course_Paper.tex) — Complete LaTeX source directly inputting generated `.tex` tables and vector `.pdf` figures.
+- [`course_paper/`](./course_paper/) — **Final 16-Page English Course Paper & 15-Slide Presentation Decks**
+  - [`course_paper/Schmidt2025_Course_Paper.pdf`](./course_paper/Schmidt2025_Course_Paper.pdf) & [`Schmidt2025_Course_Paper.tex`](./course_paper/Schmidt2025_Course_Paper.tex) — 16-page English paper (*"Not All Job Losses Fall Off the Ladder: Human-Capital Scarring, Cross-Sectional Vulnerability, and Social Insurance in Labor-Based Asset Pricing"*).
+  - [`course_paper/Schmidt2025_Presentation_Slides.pdf`](./course_paper/Schmidt2025_Presentation_Slides.pdf) & [`Schmidt2025_Presentation_Slides.tex`](./course_paper/Schmidt2025_Presentation_Slides.tex) — 16:9 Widescreen LaTeX Beamer seminar presentation PDF (with 3-presenter division: Kaihong Ji, Jiake Liu, Ze Lan).
+  - [`course_paper/Schmidt2025_Presentation.pptx`](./course_paper/Schmidt2025_Presentation.pptx) & [`build_pptx.py`](./course_paper/build_pptx.py) — Native editable PowerPoint `.pptx` deck with full Presenter View Speaker Notes on every slide.
 - [`extensions/`](./extensions/) — **Route A Extensions Suite (1967–2026 Empirical, Cross-Sectional & Structural Closed Loop)**
   - [`extensions/build_extension_dataset.py`](./extensions/build_extension_dataset.py) — Automated public data fetcher & splicer (FRED `IC4WSA`, `CE16OV`, CPS Permanent vs. Temporary Job Loss `LNS13026638`/`LNS13026637`, JOLTS `JTSLDR`/`JTSQUR`, Ken French Factors & 17/30 Industry / 25 Size×BM / Beta Portfolios, and updated Welch-Goyal predictors through 2025–2026; overlap correlation with Schmidt's 1967–2013 series = `0.999960`).
   - [`extensions/ext1_timeseries_oos_covid.py`](./extensions/ext1_timeseries_oos_covid.py) — **Extension I**: Post-sample update (`2013–2026`), secular UI drift & April 2020 COVID-19 leverage diagnostics (`+27.3σ`), CPS Permanent vs. Temporary separation & JOLTS Quits horse races, and expanding-window out-of-sample predictability ($R^2_{OS}$) & mean-variance asset allocation ($\Delta\text{CER}$).

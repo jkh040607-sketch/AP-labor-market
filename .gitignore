@@ -17,12 +17,16 @@ replication_package.zip
 # Large binary intermediate pickles (regenerated automatically by run_all.py in <5s)
 python_replication/Intermediates/*.pkl
 
-# LaTeX build intermediates (keep .tex and compiled .pdf)
+# LaTeX & PPTX build intermediates (keep .tex, .pdf, and .pptx)
 course_paper/*.aux
 course_paper/*.log
 course_paper/*.out
 course_paper/*.toc
+course_paper/*.nav
+course_paper/*.snm
+course_paper/*.vrb
 course_paper/*.fls
 course_paper/*.fdb_latexmk
 course_paper/*.synctex.gz
+course_paper/_pptx_imgs/
 
