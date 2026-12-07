@@ -830,9 +830,9 @@ def main() -> None:
     add_styled_table(s14, 0.45, 0.95, 12.43, 5.25, oos_rows, font_pt=10.8, highlight_rows={1, 2, 9, 10}, warn_rows={3, 8})
     note14 = s14.shapes.add_textbox(Inches(0.45), Inches(6.3), Inches(12.43), Inches(0.65))
     np14 = note14.text_frame.paragraphs[0]
-    np14.text = "Out-of-Sample Verdict: Every single Welch–Goyal predictor and Temporary Job Loss yields negative R²_OS over 2013–2025, whereas Cyclical Log Claims achieve +4.72% monthly (p = 0.014) and +13.69% quarterly (p = 0.042)!"
+    np14.text = "Out-of-Sample Verdict: 11 of 12 Welch–Goyal predictors, their EW combo (−0.45%), and Temporary Job Loss (−0.43%) yield negative R²_OS (only ntis = +0.67%), whereas Cyclical Log Claims beat all 12 at +4.72% monthly (p = 0.014) and +13.69% quarterly!"
     np14.font.name = "Calibri"
-    np14.font.size = Pt(12.8)
+    np14.font.size = Pt(12.5)
     np14.font.bold = True
     np14.font.color.rgb = NAVY
     set_notes(
@@ -840,7 +840,7 @@ def main() -> None:
         "[17:30–19:00 | Speaker 2: Jiake Liu | Slide 14/24]\n"
         "In empirical asset pricing, Welch and Goyal (2008) showed that almost all in-sample return predictors fail out-of-sample. "
         "Because Schmidt's sample ended in December 2012, 2013–2026 is a 100% genuine post-publication holdout window with zero data snooping! "
-        "All 12 Welch-Goyal predictors post negative R²_OS, as does Temporary Job Loss (-0.43%), whereas Cyclical Log Claims achieve +4.72% monthly and +13.69% quarterly R²_OS.",
+        "11 of 12 Welch-Goyal predictors and their EW combination (-0.45%) post negative R²_OS (and all 12 are negative over 1990–2025; only ntis reaches +0.67%), as does Temporary Job Loss (-0.43%), whereas Cyclical Log Claims outperform every benchmark by >7x at +4.72% monthly and +13.69% quarterly R²_OS.",
     )
 
     # SLIDE 15 (19:00 - 19:40)
