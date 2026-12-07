@@ -1,0 +1,27 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{3}{c}}
+\hline\hline
+                &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}\\
+                &\multicolumn{1}{c}{initial\_claims\_ratio}&\multicolumn{1}{c}{yhat\_combo\_post28}&\multicolumn{1}{c}{yhat\_combo\_post67}\\
+                &        b       &        b       &        b       \\
+\hline
+fut\_emp\_cuts    &     0.38\sym{*}&     0.10\sym{*}&     0.35\sym{*}\\
+yhat\_combo\_post28&     0.67\sym{*}&                &                \\
+yhat\_combo\_post67&     0.58\sym{*}&     0.77\sym{*}&                \\
+yhat\_combo\_orth &     0.00       &     0.29\sym{*}&     0.72\sym{*}\\
+gw\_dy           &     0.74\sym{*}&     0.72\sym{*}&     0.41\sym{*}\\
+gw\_ep           &    -0.46\sym{*}&    -0.59\sym{*}&    -0.10\sym{*}\\
+gw\_bm           &     0.76\sym{*}&     0.67\sym{*}&     0.28\sym{*}\\
+gw\_svar         &     0.01       &     0.13\sym{*}&     0.35\sym{*}\\
+gw\_tbl          &     0.41\sym{*}&     0.23\sym{*}&    -0.11\sym{*}\\
+gw\_tms          &     0.09\sym{*}&     0.23\sym{*}&     0.63\sym{*}\\
+gw\_dfy          &     0.69\sym{*}&     0.62\sym{*}&     0.71\sym{*}\\
+gw\_lty          &     0.57\sym{*}&     0.43\sym{*}&     0.24\sym{*}\\
+gw\_ntis         &     0.08       &    -0.39\sym{*}&    -0.26\sym{*}\\
+gw\_infl         &     0.24\sym{*}&     0.09\sym{*}&    -0.37\sym{*}\\
+gw\_dfr          &     0.07       &    -0.05       &     0.04       \\
+gw\_ltr          &     0.08       &     0.24\sym{*}&     0.31\sym{*}\\
+\hline\hline
+\end{tabular}
+}
